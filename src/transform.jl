@@ -213,3 +213,127 @@ function inverse(
         return real(irfft(x_fft, size(x, 1), 1:ndims(ft)))
     end
 end
+
+"""
+    LaplaceBeltramiTransform{T}(basis::AbstractMatrix; mass = nothing)
+    LaplaceBeltramiTransform(basis::AbstractMatrix; mass = nothing)
+    LaplaceBeltramiTransform(basis::AbstractMatrix, projection::AbstractMatrix)
+
+A spectral implementation of [`AbstractTransform`](@ref) for functions sampled at the
+nodes of a mesh or point cloud, as used by [`NORM`](@ref). Data shaped as
+`(nodes, channels, batches)` is projected onto the subspace spanned by the columns of
+`basis`, which are typically the leading Laplace–Beltrami eigenfunctions of the geometry
+(see [`laplace_beltrami_basis`](@ref)).
+
+The forward transform is the ``L^2`` projection onto the basis,
+
+```math
+\\hat{x} = (\\Phi^\\top M \\Phi)^{-1} \\Phi^\\top M x,
+```
+
+and the inverse transform is the synthesis ``x = \\Phi \\hat{x}``. Without `mass`, ``M`` is
+the identity and the projection is the least-squares fit `pinv(basis)`. Passing the mass
+matrix of the discretization makes the coefficients approximate the continuous inner
+product, so that they do not depend on how densely each region is sampled.
+
+# Type Parameters
+
+- `T`: Real coefficient type used for transformed-space weights. Defaults to `Float32`.
+
+# Arguments
+
+- `basis::AbstractMatrix`: Basis functions sampled at the nodes, with size
+  `(nodes, modes)`.
+- `projection::AbstractMatrix`: Precomputed analysis operator with size `(modes, nodes)`,
+  for callers that want to supply their own.
+
+# Keywords
+
+- `mass = nothing`: Mass matrix of the discretization, given either as a symmetric
+  positive definite matrix or as the vector of a lumped (diagonal) mass matrix.
+
+# Fields
+
+- `basis`: Synthesis operator mapping coefficients to nodal values.
+- `projection`: Analysis operator mapping nodal values to coefficients.
+
+# Returns
+
+- A configured `LaplaceBeltramiTransform{T}`.
+
+# Examples
+
+```jldoctest
+julia> basis = [cospi(k * (i - 0.5f0) / 16) for i in 1:16, k in 0:3];
+
+julia> tform = LaplaceBeltramiTransform(basis)
+LaplaceBeltramiTransform{Float32}(nodes=16, modes=4)
+
+julia> layer = OperatorConv(2 => 5, (4,), tform);
+
+julia> ps, st = Lux.setup(Xoshiro(0), layer);
+
+julia> size(first(layer(rand(Float32, 16, 2, 3), ps, st)))
+(16, 5, 3)
+```
+"""
+struct LaplaceBeltramiTransform{T, B <: AbstractMatrix{T}, P <: AbstractMatrix{T}} <:
+    AbstractTransform{T}
+    basis::B
+    projection::P
+
+    function LaplaceBeltramiTransform(
+            basis::B, projection::P
+        ) where {T, B <: AbstractMatrix{T}, P <: AbstractMatrix{T}}
+        size(basis, 2) == size(projection, 1) || throw(
+            DimensionMismatch(
+                lazy"basis has $(size(basis, 2)) modes but projection has \
+                     $(size(projection, 1))"
+            )
+        )
+        size(basis, 1) == size(projection, 2) || throw(
+            DimensionMismatch(
+                lazy"basis has $(size(basis, 1)) nodes but projection has \
+                     $(size(projection, 2))"
+            )
+        )
+        return new{T, B, P}(basis, projection)
+    end
+end
+
+function LaplaceBeltramiTransform{T}(basis::AbstractMatrix; mass = nothing) where {T}
+    return LaplaceBeltramiTransform(T.(basis), T.(l2_projection(basis, mass)))
+end
+
+function LaplaceBeltramiTransform(basis::AbstractMatrix; kwargs...)
+    return LaplaceBeltramiTransform{Float32}(basis; kwargs...)
+end
+
+l2_projection(basis::AbstractMatrix, ::Nothing) = pinv(basis)
+function l2_projection(basis::AbstractMatrix, mass::AbstractVector)
+    return l2_projection(basis, Diagonal(mass))
+end
+function l2_projection(basis::AbstractMatrix, mass::AbstractMatrix)
+    weighted_basis = mass * basis
+    return cholesky(Hermitian(basis' * weighted_basis)) \ weighted_basis'
+end
+
+function Base.show(io::IO, lbt::LaplaceBeltramiTransform)
+    print(io, "LaplaceBeltramiTransform{", eltype(lbt), "}(")
+    print(io, "nodes=", size(lbt.basis, 1), ", modes=", size(lbt.basis, 2), ")")
+    return nothing
+end
+
+Base.ndims(::LaplaceBeltramiTransform) = 1
+
+function transform(lbt::LaplaceBeltramiTransform, x::AbstractArray{<:Any, 3})
+    return apply_matrix(lbt.projection, x)
+end
+
+truncate_modes(::LaplaceBeltramiTransform, coefficients::AbstractArray) = coefficients
+
+function inverse(
+        lbt::LaplaceBeltramiTransform, coefficients::AbstractArray{<:Any, 3}, ::AbstractArray
+    )
+    return apply_matrix(lbt.basis, coefficients)
+end
