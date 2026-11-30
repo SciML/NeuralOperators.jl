@@ -75,6 +75,30 @@ include("../shared_testsetup.jl")
         end
     end
 
+    @testset "how much aliasing is left depends on upsample_factor" begin
+        n = 32
+        grid = (0:(n - 1)) ./ n
+        wave(k) = reshape(Float64[cospi(2 * k * s) for s in grid], n, 1, 1)
+        # A quadratic doubles the band, which the default factor of 2 carries exactly, so
+        # the whole output matches cos²(2π5t) = (1 + cos(2π10t)) / 2.
+        square = NeuralOperators.CNOActivation(abs2, 2)
+        quadratic = first(square(wave(5), nothing, NamedTuple()))
+        @test quadratic ≈ reshape(
+            Float64[(1 + cospi(2 * 10 * s)) / 2 for s in grid], n, 1, 1
+        )
+
+        # A fifth power reaches frequency 75, so a 32-point grid can keep only the
+        # frequency-15 term of cos⁵ = (10cos θ + 5cos 3θ + cos 5θ) / 16. The default factor
+        # leaves a spurious frequency-11 component of about 0.0625 behind.
+        retained = reshape(Float64[(10 / 16) * cospi(2 * 15 * s) for s in grid], n, 1, 1)
+        fifth(factor) = first(
+            NeuralOperators.CNOActivation(x -> x^5, factor)(wave(15), nothing, NamedTuple())
+        )
+        @test maximum(abs, fifth(2) - retained) ≈ 0.0625 rtol = 1.0e-6
+        @test fifth(3) ≈ retained
+        @test fifth(4) ≈ retained
+    end
+
     @testset "spectral resampling" begin
         f(x, y) = cos(2π * (3x + 5y)) + sin(2π * (-4x + 2y))
         samples(n) = reshape([f(i / n[1], j / n[2]) for i in 0:(n[1] - 1), j in 0:(n[2] - 1)], n..., 1, 1)

@@ -12,8 +12,11 @@ A single Convolutional Neural Operator (CNO) block.
 Each block applies a `3×(…×3)` convolution followed by the CNO activation operator: the
 signal is upsampled by `upsample_factor` with band-limited (sinc) interpolation, the
 activation is applied pointwise at the higher resolution, and the result is low-pass
-filtered and downsampled back to the input resolution. Filtering before downsampling keeps
-the harmonics created by the activation from aliasing into lower frequencies.
+filtered and downsampled back to the input resolution. Filtering before downsampling
+reduces the aliasing of the harmonics the activation creates. How much is left depends on
+`upsample_factor`: the finer grid has to carry every harmonic that matters, so a larger
+factor leaves less. The default of `2` is exact for a quadratic activation and leaves a
+spurious low frequency for a fifth power, which a factor of `3` removes.
 
 Resampling uses the FFT, so the spatial dimensions are treated as periodic.
 
@@ -114,10 +117,11 @@ end
 Convolutional Neural Operator (CNO) for learning PDE solution operators.
 
 CNO applies a sequence of resolution-preserving blocks. Each block is a convolution
-followed by an anti-aliased activation: the signal is upsampled with band-limited (sinc)
-interpolation, the activation is applied at the higher resolution, and the result is
-low-pass filtered and downsampled back. Resampling uses the FFT, so the spatial dimensions
-are treated as periodic.
+followed by an activation that keeps aliasing down: the signal is upsampled with
+band-limited (sinc) interpolation, the activation is applied at the higher resolution, and
+the result is low-pass filtered and downsampled back. `upsample_factor` sets how much
+aliasing is left. Resampling uses the
+FFT, so the spatial dimensions are treated as periodic.
 
 **Architecture**:
 1. **Lifting** `Conv(1×…×1)`: maps `in_channels => hidden_channels`
