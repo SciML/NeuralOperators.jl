@@ -30,7 +30,8 @@ Resampling uses the FFT, so the spatial dimensions are treated as periodic.
 
 ## Keyword Arguments
 
-  - `upsample_factor`: Integer upsampling factor of the activation operator. Default is `2`.
+  - `upsample_factor`: Integer upsampling factor of the activation operator, at least `1`.
+    A factor of `1` applies the activation pointwise. Default is `2`.
 
 ## References
 
@@ -52,7 +53,7 @@ function CNOBlock(
     return CNOBlock(
         Chain(
             Conv(kernel, in_channels => out_channels; pad = SamePad()),
-            CNOActivation(activation, upsample_factor),
+            CNOActivation(activation, checked_upsample_factor(upsample_factor)),
         ),
     )
 end
@@ -60,6 +61,13 @@ end
 @concrete struct CNOActivation <: AbstractLuxLayer
     activation
     upsample_factor::Int
+end
+
+function checked_upsample_factor(upsample_factor::Integer)
+    upsample_factor >= 1 || throw(
+        ArgumentError("upsample_factor must be at least 1, got $upsample_factor")
+    )
+    return upsample_factor
 end
 
 function (act::CNOActivation)(x::AbstractArray{T, M}, _, st::NamedTuple) where {T, M}
@@ -120,7 +128,7 @@ CNO applies a sequence of resolution-preserving blocks. Each block is a convolut
 followed by an activation that keeps aliasing down: the signal is upsampled with
 band-limited (sinc) interpolation, the activation is applied at the higher resolution, and
 the result is low-pass filtered and downsampled back. `upsample_factor` sets how much
-aliasing is left. Resampling uses the
+aliasing is left, and a factor of `1` makes the activation pointwise. Resampling uses the
 FFT, so the spatial dimensions are treated as periodic.
 
 **Architecture**:
@@ -142,7 +150,8 @@ FFT, so the spatial dimensions are treated as periodic.
   - `num_layers`: Number of `CNOBlock` layers. Default is `4`.
   - `activation`: Activation function used by the anti-aliased activations. Default is
     `gelu`.
-  - `upsample_factor`: Upsampling factor of the anti-aliased activations. Default is `2`.
+  - `upsample_factor`: Upsampling factor of the activations, at least `1`. A factor of `1`
+    applies them pointwise. Default is `2`.
 
 ## References
 
@@ -189,7 +198,7 @@ function ConvolutionalNeuralOperator(
 
     projection = Chain(
         Conv(ones_kernel, hidden_channels => hidden_channels),
-        CNOActivation(activation, upsample_factor),
+        CNOActivation(activation, checked_upsample_factor(upsample_factor)),
         Conv(ones_kernel, hidden_channels => out_channels),
     )
 

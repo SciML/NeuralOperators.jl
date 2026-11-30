@@ -99,6 +99,18 @@ include("../shared_testsetup.jl")
         @test fifth(4) ≈ retained
     end
 
+    @testset "upsample_factor has to be at least one" begin
+        for factor in (0, -1)
+            @test_throws ArgumentError NeuralOperators.CNOBlock(1, 1, (4,); upsample_factor = factor)
+            @test_throws ArgumentError ConvolutionalNeuralOperator(
+                (4,), 1, 1, 8; upsample_factor = factor
+            )
+        end
+        block = NeuralOperators.CNOBlock(1, 1, (4,), abs2; upsample_factor = 1)
+        ps, st = Lux.setup(rng, block)
+        @test size(first(block(rand(rng, Float32, 16, 1, 2), ps, st))) == (16, 1, 2)
+    end
+
     @testset "spectral resampling" begin
         f(x, y) = cos(2π * (3x + 5y)) + sin(2π * (-4x + 2y))
         samples(n) = reshape([f(i / n[1], j / n[2]) for i in 0:(n[1] - 1), j in 0:(n[2] - 1)], n..., 1, 1)
