@@ -84,5 +84,18 @@ include("../shared_testsetup.jl")
             @test y ≈ samples(m)
             @test NeuralOperators.spectral_resample(y, n) ≈ samples(n)
         end
+
+        # An axis whose length does not change keeps every mode it can carry, so a signal
+        # alternating along it survives a resize of the other axis.
+        alternating = reshape(
+            Float64[(-1)^(j - 1) for i in 1:5, j in 1:8], 5, 8, 1, 1
+        )
+        for m in ((9, 8), (3, 8))
+            @test NeuralOperators.spectral_resample(alternating, m) ≈
+                reshape(Float64[(-1)^(j - 1) for i in 1:m[1], j in 1:8], m..., 1, 1)
+        end
+        packed = reshape(Float64[(-1)^(i - 1) for i in 1:8, j in 1:5], 8, 5, 1, 1)
+        @test NeuralOperators.spectral_resample(packed, (8, 9)) ≈
+            reshape(Float64[(-1)^(i - 1) for i in 1:8, j in 1:9], 8, 9, 1, 1)
     end
 end

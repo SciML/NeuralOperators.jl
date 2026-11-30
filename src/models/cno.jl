@@ -83,14 +83,20 @@ function select_range(x::AbstractArray, d::Int, r::AbstractUnitRange)
 end
 
 function resize_half_spectrum(x_fft::AbstractArray, n::Int, m::Int)
+    # An axis that keeps its length keeps every mode it can represent, Nyquist included.
+    n == m && return x_fft
     k = (min(n, m) - 1) ÷ 2
     return pad_constant(select_range(x_fft, 1, 1:(k + 1)), (0, m ÷ 2 - k), false; dims = 1)
 end
 
 function resize_full_spectrum(x_fft::AbstractArray, d::Int, m::Int)
     n = size(x_fft, d)
+    n == m && return x_fft
     k = (min(n, m) - 1) ÷ 2
     pos = pad_constant(select_range(x_fft, d, 1:(k + 1)), (0, m - 2k - 1), false; dims = d)
+    # With one or two points there is no negative frequency to carry over, and tracing an
+    # empty slice is an error under Reactant.
+    k == 0 && return pos
     return cat(pos, select_range(x_fft, d, (n - k + 1):n); dims = d)
 end
 
