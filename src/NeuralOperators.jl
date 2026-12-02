@@ -4,7 +4,8 @@ using AbstractFFTs: fft, rfft, ifft, irfft, fftshift
 using Base.Broadcast: BroadcastFunction
 using ConcreteStructs: @concrete
 import FFTW
-using LinearAlgebra: Diagonal, Hermitian, I, Symmetric, cholesky, det, eigen!, pinv
+using LinearAlgebra: Diagonal, Hermitian, I, Symmetric, UpperTriangular, cholesky, diag, eigen!,
+    pinv, qr
 using Random: Random, AbstractRNG
 
 using Lux: Lux, Chain, Dense, Conv, Parallel, NoOpLayer, WrappedFunction, Scale,

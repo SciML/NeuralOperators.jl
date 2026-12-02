@@ -17,9 +17,14 @@ mesh may consist of segments, triangles, or tetrahedra embedded in a space of an
 dimension, so curves, flat or curved surfaces, and solids are all supported. No boundary
 condition is imposed, which corresponds to natural (Neumann) boundaries.
 
-The eigenproblem is solved densely, so memory grows with the square of the number of
-nodes, which suits meshes of a few thousand nodes. For larger meshes, compute the basis
-with a sparse eigensolver and pass it to [`LaplaceBeltramiTransform`](@ref) directly.
+The eigenproblem is solved densely, so memory grows with the square and time with the
+cube of the number of nodes, which suits meshes of a few thousand nodes. For larger
+meshes, compute the basis with a sparse eigensolver and pass it to
+[`LaplaceBeltramiTransform`](@ref) directly.
+
+Elements whose aspect ratio exceeds about ``10^6``, measured by their volume relative to
+their longest edge, raise an `ArgumentError`, because they make the low eigenvalues
+inaccurate in floating point arithmetic.
 
 # Arguments
 
@@ -73,10 +78,6 @@ end
 
 # Linear finite element stiffness matrix and lumped mass vector of a simplicial mesh.
 function mesh_laplacian(points::AbstractMatrix{<:Real}, elements::AbstractMatrix{<:Integer})
-    # Differences and Gram matrices are formed in `Float64` regardless of the coordinate
-    # type, so that `Float32` coordinates of slender elements or large integer
-    # coordinates neither lose rank nor overflow.
-    points = Float64.(points)
     nodes = size(points, 2)
     simplex_dimension = size(elements, 1) - 1
     stiffness = zeros(Float64, nodes, nodes)
@@ -86,14 +87,33 @@ function mesh_laplacian(points::AbstractMatrix{<:Real}, elements::AbstractMatrix
     # coordinates of the simplex.
     barycentric = [-ones(1, simplex_dimension); I(simplex_dimension)]
 
-    for element in eachcol(elements)
-        edges = points[:, element[2:end]] .- points[:, element[1]]
-        metric = Symmetric(edges' * edges)
-        volume = sqrt(det(metric)) / factorial(simplex_dimension)
+    for (index, element) in enumerate(eachcol(elements))
+        edges = coordinate_differences(points, element[2:end], element[1])
 
-        stiffness[element, element] .+= volume .* (barycentric * (metric \ barycentric'))
+        # With `edges = Q * R`, the volume is `|det(R)| / d!` and the gradients are
+        # `barycentric / R`, without forming the ill-conditioned matrix `edges' * edges`.
+        R = qr(edges).R
+        volume = abs(prod(diag(R))) / factorial(simplex_dimension)
+        longest = maximum(
+            sqrt(sum(abs2, coordinate_differences(points, [a], b)))
+                for a in element, b in element
+        )
+        volume > 1.0e-6 * longest^simplex_dimension / factorial(simplex_dimension) ||
+            throw(ArgumentError(lazy"element $index is degenerate or nearly degenerate"))
+
+        gradients = barycentric / UpperTriangular(R)
+        stiffness[element, element] .+= volume .* (gradients * gradients')
         mass[element] .+= volume / (simplex_dimension + 1)
     end
 
     return stiffness, mass
+end
+
+# Differences are taken before converting to `Float64`, in widened arithmetic for integer
+# coordinates, so that translated or large coordinates neither round nor overflow.
+function coordinate_differences(points::AbstractMatrix{<:Integer}, columns, origin)
+    return Float64.(widen.(points[:, columns]) .- widen.(points[:, origin]))
+end
+function coordinate_differences(points::AbstractMatrix, columns, origin)
+    return Float64.(points[:, columns]) .- Float64.(points[:, origin])
 end

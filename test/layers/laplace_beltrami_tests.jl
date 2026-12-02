@@ -69,6 +69,19 @@ end
         @test sum(result.mass) ≈ 1.25e9
         @test all(≥(-1.0e-12), result.eigenvalues)
         @test result.eigenvalues[2] > 0
+
+        # Translated integer coordinates are subtracted exactly.
+        segment = laplace_beltrami_basis(reshape(Int64[2^53, 2^53 + 1], 1, :), [1; 2;;], 2)
+        @test segment.mass ≈ [0.5, 0.5]
+        @test segment.eigenvalues ≈ [0, 4] atol = 1.0e-12
+    end
+
+    @testset "nearly degenerate elements are rejected" begin
+        thin = [0.0 1.0 1.0; 0.0 0.0 1.0e-8]
+        for vertex_order in ([1, 2, 3], [2, 1, 3], [3, 1, 2])
+            @test_throws ArgumentError laplace_beltrami_basis(thin, reshape(vertex_order, :, 1), 3)
+        end
+        @test_throws ArgumentError laplace_beltrami_basis([0.0 1.0 1.0], [1 2; 2 3], 2)
     end
 
     @testset "unreferenced nodes are rejected" begin
@@ -107,7 +120,7 @@ end
     @testset "projection | mass=$(name)" for (name, weights) in (
             ("none", nothing),
             ("lumped", mass),
-            ("matrix", Matrix(Diagonal(mass))),
+            ("matrix", Diagonal(mass) + 1.0e-3 * (ones(nodes, nodes) + I)),
         )
         tform = LaplaceBeltramiTransform{Float64}(basis; mass = weights)
         coefficients = rand(rng, modes, 2, 3)
@@ -129,6 +142,22 @@ end
         x = rand(rng, nodes, 1, 1)
         residual = x - inverse(tform, transform(tform, x), x)
         @test norm(skewed' * (mass .* vec(residual))) < 1.0e-10
+
+        # The same holds for a mass matrix that is not diagonal.
+        full_mass = Diagonal(mass) + 1.0e-3 * (ones(nodes, nodes) + I)
+        tform = LaplaceBeltramiTransform{Float64}(skewed; mass = full_mass)
+        residual = x - inverse(tform, transform(tform, x), x)
+        @test norm(skewed' * (full_mass * vec(residual))) < 1.0e-10
+    end
+
+    @testset "nearly dependent Float32 basis" begin
+        # The Gram matrix of this full-rank basis is singular in `Float32`.
+        tform = LaplaceBeltramiTransform{Float64}(
+            Float32[1 1; 0 1.0f-4; 0 0]; mass = Float32[1, 2, 3]
+        )
+        coefficients = reshape([2.0, -3.0], :, 1, 1)
+        x = inverse(tform, coefficients, coefficients)
+        @test transform(tform, x) ≈ coefficients rtol = 1.0e-10
     end
 
     @testset "operator convolution" begin

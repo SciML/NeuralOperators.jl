@@ -250,7 +250,8 @@ product, so that they do not depend on how densely each region is sampled.
 # Keywords
 
 - `mass = nothing`: Mass matrix of the discretization, given either as a symmetric
-  positive definite matrix or as the vector of a lumped (diagonal) mass matrix.
+  positive definite matrix or as the vector of a lumped (diagonal) mass matrix. With
+  `mass`, the columns of `basis` must be linearly independent.
 
 # Fields
 
@@ -309,14 +310,23 @@ function LaplaceBeltramiTransform(basis::AbstractMatrix; kwargs...)
     return LaplaceBeltramiTransform{Float32}(basis; kwargs...)
 end
 
-l2_projection(basis::AbstractMatrix, ::Nothing) = pinv(basis)
+# The projection is computed in at least `Float64` and converted to `T` afterwards.
+l2_projection(basis::AbstractMatrix, ::Nothing) = pinv(widen_float.(basis))
 function l2_projection(basis::AbstractMatrix, mass::AbstractVector)
-    return l2_projection(basis, Diagonal(mass))
+    return l2_projection(basis, Diagonal(sqrt.(widen_float.(mass))), nothing)
 end
 function l2_projection(basis::AbstractMatrix, mass::AbstractMatrix)
-    weighted_basis = mass * basis
-    return cholesky(Hermitian(basis' * weighted_basis)) \ weighted_basis'
+    return l2_projection(basis, cholesky(Hermitian(widen_float.(mass))).U, nothing)
 end
+
+# Least-squares solution of `C * basis * coefficients ≈ C * x` for `C' * C = M`, by a QR
+# factorization of the weighted basis. The basis columns must be linearly independent.
+function l2_projection(basis::AbstractMatrix, C::AbstractMatrix, ::Nothing)
+    Q, R = qr(C * widen_float.(basis))
+    return UpperTriangular(R) \ (Matrix(Q)' * C)
+end
+
+widen_float(x::Real) = float(promote_type(typeof(x), Float64))(x)
 
 function Base.show(io::IO, lbt::LaplaceBeltramiTransform)
     print(io, "LaplaceBeltramiTransform{", eltype(lbt), "}(")

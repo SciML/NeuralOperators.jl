@@ -40,12 +40,14 @@ tetrahedra. A basis obtained by any other means can be passed to the transform a
       with multiplicity, as on symmetric domains such as spheres, have eigenspaces whose
       basis is not unique: a rotated basis changes the output, because every mode has its
       own weights. Also avoid truncating inside such an eigenspace.
-    - **CPU only.** The basis and projection matrices are stored in the layer, not in the
-      parameters or states, so `Lux` device transfers do not move them. The model is
-      tested on the CPU and with `Reactant`; native GPU arrays are not supported yet.
+    - **No native GPU arrays.** The basis and projection matrices are stored in the
+      layer, not in the parameters or states, so `Lux` device transfers do not move them.
+      The model is tested on the CPU and with `Reactant`.
     - **Dense eigensolver.** [`laplace_beltrami_basis`](@ref) stores dense
-      `nodes × nodes` matrices and suits meshes of a few thousand nodes. For larger
-      meshes, compute the basis with a sparse eigensolver.
+      `nodes × nodes` matrices, and its time grows with the cube of the number of nodes,
+      so it suits meshes of a few thousand nodes. For larger meshes, compute the basis
+      with a sparse eigensolver. The learned parameters do not depend on the number of
+      nodes either way.
     - **Lumped mass matrix.** The finite element discretization uses a lumped mass
       matrix, so the eigenfunctions differ slightly from those of consistent-mass
       solvers such as the one used for the results in the paper.
