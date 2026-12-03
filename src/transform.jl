@@ -238,7 +238,7 @@ product, so that they do not depend on how densely each region is sampled.
 
 # Type Parameters
 
-- `T`: Real coefficient type used for transformed-space weights. Defaults to `Float32`.
+- `T`: Storage type of the basis and projection, `Float32` (default) or `Float64`.
 
 # Arguments
 
@@ -250,8 +250,18 @@ product, so that they do not depend on how densely each region is sampled.
 # Keywords
 
 - `mass = nothing`: Mass matrix of the discretization, given either as a symmetric
-  positive definite matrix or as the vector of a lumped (diagonal) mass matrix. With
-  `mass`, the columns of `basis` must be linearly independent.
+  positive definite matrix, dense or sparse, or as the vector of a lumped (diagonal)
+  mass matrix.
+
+# Supported inputs
+
+- The basis is converted to `T` first, and the projection is computed from the converted
+  basis in `Float64`, so that analysis and synthesis use the same matrix.
+- With `mass`, the columns of the converted basis must be linearly independent;
+  otherwise an `ArgumentError` is raised. Without `mass`, the projection is the
+  minimum-norm least-squares fit.
+- A matrix `mass` is factorized densely, which matches the dense setting of
+  [`laplace_beltrami_basis`](@ref).
 
 # Fields
 
@@ -302,8 +312,13 @@ struct LaplaceBeltramiTransform{T, B <: AbstractMatrix{T}, P <: AbstractMatrix{T
     end
 end
 
-function LaplaceBeltramiTransform{T}(basis::AbstractMatrix; mass = nothing) where {T}
-    return LaplaceBeltramiTransform(T.(basis), T.(l2_projection(basis, mass)))
+function LaplaceBeltramiTransform{T}(
+        basis::AbstractMatrix; mass = nothing
+    ) where {T <: Union{Float32, Float64}}
+    # The projection is computed from the stored basis, so that analysis and synthesis
+    # use the same matrix.
+    stored_basis = T.(basis)
+    return LaplaceBeltramiTransform(stored_basis, T.(l2_projection(stored_basis, mass)))
 end
 
 function LaplaceBeltramiTransform(basis::AbstractMatrix; kwargs...)
@@ -316,13 +331,19 @@ function l2_projection(basis::AbstractMatrix, mass::AbstractVector)
     return l2_projection(basis, Diagonal(sqrt.(widen_float.(mass))), nothing)
 end
 function l2_projection(basis::AbstractMatrix, mass::AbstractMatrix)
-    return l2_projection(basis, cholesky(Hermitian(widen_float.(mass))).U, nothing)
+    # Dense storage also accepts sparse finite element mass matrices.
+    dense_mass = Matrix(widen_float.(mass))
+    return l2_projection(basis, cholesky(Hermitian(dense_mass)).U, nothing)
 end
 
 # Least-squares solution of `C * basis * coefficients ≈ C * x` for `C' * C = M`, by a QR
-# factorization of the weighted basis. The basis columns must be linearly independent.
+# factorization of the weighted basis. The basis columns must be linearly independent at
+# the precision of the stored basis.
 function l2_projection(basis::AbstractMatrix, C::AbstractMatrix, ::Nothing)
     Q, R = qr(C * widen_float.(basis))
+    scales = abs.(diag(R))
+    minimum(scales) > size(basis, 1) * eps(float(eltype(basis))) * maximum(scales) ||
+        throw(ArgumentError("the basis columns are linearly dependent"))
     return UpperTriangular(R) \ (Matrix(Q)' * C)
 end
 

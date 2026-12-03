@@ -22,9 +22,14 @@ cube of the number of nodes, which suits meshes of a few thousand nodes. For lar
 meshes, compute the basis with a sparse eigensolver and pass it to
 [`LaplaceBeltramiTransform`](@ref) directly.
 
-Elements whose aspect ratio exceeds about ``10^6``, measured by their volume relative to
-their longest edge, raise an `ArgumentError`, because they make the low eigenvalues
-inaccurate in floating point arithmetic.
+# Supported inputs
+
+- Coordinate differences are taken exactly for integer and rational coordinates and in
+  `Float64` for floating point coordinates. All further computations use `Float64`.
+- Elements whose aspect ratio exceeds about ``10^6``, measured by their volume relative
+  to their longest edge, raise an `ArgumentError`, because they make the low eigenvalues
+  inaccurate in floating point arithmetic.
+- Every node must belong to an element; otherwise an `ArgumentError` is raised.
 
 # Arguments
 
@@ -109,11 +114,11 @@ function mesh_laplacian(points::AbstractMatrix{<:Real}, elements::AbstractMatrix
     return stiffness, mass
 end
 
-# Differences are taken before converting to `Float64`, in widened arithmetic for integer
-# coordinates, so that translated or large coordinates neither round nor overflow.
-function coordinate_differences(points::AbstractMatrix{<:Integer}, columns, origin)
-    return Float64.(widen.(points[:, columns]) .- widen.(points[:, origin]))
+# Differences are taken before converting to `Float64`, exactly for integer and rational
+# coordinates, so that translated or large coordinates neither round, overflow, nor wrap.
+function coordinate_differences(points::AbstractMatrix{<:AbstractFloat}, columns, origin)
+    return Float64.(points[:, columns]) .- Float64.(points[:, origin])
 end
 function coordinate_differences(points::AbstractMatrix, columns, origin)
-    return Float64.(points[:, columns]) .- Float64.(points[:, origin])
+    return Float64.(big.(points[:, columns]) .- big.(points[:, origin]))
 end

@@ -1,4 +1,4 @@
-using LinearAlgebra, Lux, NeuralOperators, Random, Test
+using LinearAlgebra, Lux, NeuralOperators, Random, SparseArrays, Test
 import NeuralOperators: inverse, transform, truncate_modes
 
 # Structured simplicial meshes of the unit interval, square, and cube.
@@ -74,6 +74,17 @@ end
         segment = laplace_beltrami_basis(reshape(Int64[2^53, 2^53 + 1], 1, :), [1; 2;;], 2)
         @test segment.mass ≈ [0.5, 0.5]
         @test segment.eigenvalues ≈ [0, 4] atol = 1.0e-12
+
+        # So are unsigned and rational coordinates.
+        for (points, elements) in (
+                (UInt32[0 1], [1; 2;;]),
+                (UInt32[0 1], [2; 1;;]),
+                (reshape(Rational{Int64}[2^53, 2^53 + 1], 1, :), [1; 2;;]),
+            )
+            segment = laplace_beltrami_basis(points, elements, 2)
+            @test segment.mass ≈ [0.5, 0.5]
+            @test segment.eigenvalues ≈ [0, 4] atol = 1.0e-12
+        end
     end
 
     @testset "nearly degenerate elements are rejected" begin
@@ -101,6 +112,7 @@ end
         @test ndims(tform) == 1
         @test sprint(show, tform) == "LaplaceBeltramiTransform{Float32}(nodes=81, modes=6)"
         @test eltype(LaplaceBeltramiTransform{Float64}(basis; mass)) === Float64
+        @test_throws MethodError LaplaceBeltramiTransform{Float16}(basis)
 
         x = rand(rng, Float32, nodes, 3, 2)
         coefficients = transform(tform, x)
@@ -148,6 +160,10 @@ end
         tform = LaplaceBeltramiTransform{Float64}(skewed; mass = full_mass)
         residual = x - inverse(tform, transform(tform, x), x)
         @test norm(skewed' * (full_mass * vec(residual))) < 1.0e-10
+
+        # Sparse mass matrices give the same projection.
+        sparse_tform = LaplaceBeltramiTransform{Float64}(skewed; mass = sparse(full_mass))
+        @test sparse_tform.projection ≈ tform.projection
     end
 
     @testset "nearly dependent Float32 basis" begin
@@ -158,6 +174,21 @@ end
         coefficients = reshape([2.0, -3.0], :, 1, 1)
         x = inverse(tform, coefficients, coefficients)
         @test transform(tform, x) ≈ coefficients rtol = 1.0e-10
+    end
+
+    @testset "projection uses the stored basis" begin
+        # This basis has full rank in `Float64` but rank one in `Float32`.
+        rounded = [1.0 1.0; 1.0 1.00000001; 1.0 0.99999999]
+        tform = LaplaceBeltramiTransform(rounded)
+        x = inverse(tform, reshape(Float32[1, 2], :, 1, 1), [])
+        @test vec(transform(tform, x)) ≈ [1.5, 1.5]
+        @test inverse(tform, transform(tform, x), x) ≈ x
+        @test_throws ArgumentError LaplaceBeltramiTransform(rounded; mass = [1, 2, 3])
+
+        # Other number types are converted before the projection is computed.
+        tform = LaplaceBeltramiTransform(BigFloat[1 0; 1 1; 1 2])
+        x = inverse(tform, reshape(Float32[1, 2], :, 1, 1), [])
+        @test inverse(tform, transform(tform, x), x) ≈ x
     end
 
     @testset "operator convolution" begin
