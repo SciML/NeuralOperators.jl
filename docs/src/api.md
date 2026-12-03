@@ -3,13 +3,16 @@
 The exported API consists of ready-to-use operator-learning models, reusable Lux layers,
 and the Fourier transform used by spectral layers.
 
+
 ## Pre-Built Architectures
 
 ```@docs
 NOMAD
 DeepONet
 FourierNeuralOperator
+FactorizedFourierNeuralOperator
 ```
+
 
 ## Building blocks
 
