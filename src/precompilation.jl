@@ -29,6 +29,11 @@
             ),
         )
 
+        basis = laplace_beltrami_basis(reshape(0.0:7.0, 1, :), [1:7 2:8]', 2)
+        norm = NORM(LaplaceBeltramiTransform(basis.basis; basis.mass); chs = (1, 2, 2, 2, 1))
+        norm_ps, norm_st = Lux.setup(rng, norm)
+        first(norm(x, norm_ps, norm_st))
+
         transform_type = FourierTransform{ComplexF32}((2,))
         transformed = transform(transform_type, x)
         inverse(transform_type, transformed, x)
