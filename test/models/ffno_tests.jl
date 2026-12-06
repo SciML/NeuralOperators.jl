@@ -75,10 +75,95 @@ include("../shared_testsetup.jl")
         end
     end
 
+    @testset "Spectral axis correctness" begin
+        layer = NeuralOperators.FactorizedSpectralConv(
+            1 => 1, (1, 1)
+        )
+
+        ps, st = Lux.setup(rng, layer)
+
+        x = reshape(
+            Float32[
+                2 4 6;
+                8 10 12
+            ],
+            2, 3, 1, 1
+        )
+
+        # Retain only the contribution from the first axis.
+        ps.convs[1].weight .= 1
+        ps.convs[2].weight .= 0
+
+        y, _ = layer(x, ps, st)
+
+        expected = reshape(
+            Float32[
+                5 7 9;
+                5 7 9
+            ],
+            2, 3, 1, 1
+        )
+
+        @test y ≈ expected
+
+        # Retain only the contribution from the second axis.
+        ps.convs[1].weight .= 0
+        ps.convs[2].weight .= 1
+
+        y, _ = layer(x, ps, st)
+
+        expected = reshape(
+            Float32[
+                4 4 4;
+                10 10 10
+            ],
+            2, 3, 1, 1
+        )
+
+        @test y ≈ expected
+    end
+
+    @testset "Fourier mode validation" begin
+        x = rand(rng, Float32, 6, 8, 1, 1)
+
+        # Invalid modes along the first spatial axis.
+        layer = NeuralOperators.FactorizedSpectralConv(
+            1 => 1, (5, 3)
+        )
+
+        ps, st = Lux.setup(rng, layer)
+
+        @test_throws ArgumentError layer(x, ps, st)
+
+        # Invalid modes along the second spatial axis.
+        layer = NeuralOperators.FactorizedSpectralConv(
+            1 => 1, (3, 6)
+        )
+
+        ps, st = Lux.setup(rng, layer)
+
+        @test_throws ArgumentError layer(x, ps, st)
+
+        # Maximum valid modes along both spatial axes.
+        layer = NeuralOperators.FactorizedSpectralConv(
+            1 => 1, (4, 5)
+        )
+
+        ps, st = Lux.setup(rng, layer)
+
+        y, _ = layer(x, ps, st)
+
+        @test size(y) == size(x)
+    end
+
     @testset "Invalid configurations" begin
 
         @test_throws AssertionError FactorizedFourierNeuralOperator(
             (), 2, 1, 4
+        )
+
+        @test_throws AssertionError FactorizedFourierNeuralOperator(
+            (2, 2, 2, 2), 2, 1, 4
         )
 
         @test_throws AssertionError FactorizedFourierNeuralOperator(

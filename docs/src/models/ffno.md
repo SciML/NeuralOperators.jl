@@ -9,6 +9,10 @@ joint multidimensional Fourier convolution, F-FNO applies
 one-dimensional spectral convolutions independently along each
 spatial axis and sums their outputs.
 
+The model supports one, two or three spatial dimensions.
+
+Each axis can retain at most floor(N/2) + 1 Fourier modes for an input axis of length N.
+
 Each operator block consists of:
 
 - Independent axis-wise spectral convolutions.

@@ -3,6 +3,18 @@
 function spectral_conv_axis(x, conv, ps, st, axis)
     D = ndims(x) - 2
 
+    requested_modes = first(conv.tform.modes)
+    available_modes = fld(size(x, axis), 2) + 1
+
+    if requested_modes > available_modes
+        throw(
+            ArgumentError(
+                "Axis $axis has only $available_modes Fourier modes, " *
+                    "but $requested_modes modes were requested."
+            )
+        )
+    end
+
     remaining = Tuple(i for i in 1:D if i != axis)
 
     perm = (axis, D + 1, remaining..., D + 2)
@@ -117,6 +129,7 @@ function FFNOBlock(
     )
 end
 
+# 6. Complete F-FNO model structure
 """
     FactorizedFourierNeuralOperator(
         modes::Dims,
@@ -138,7 +151,7 @@ residual connections, and projects the result to the output channels.
 
 # Arguments
 
-- `modes`: Number of retained Fourier modes along each spatial dimension.
+- `modes`: Number of retained Fourier modes along each spatial dimension. Supports one, two, or three spatial dimensions.
 - `in_channels`: Number of input channels.
 - `out_channels`: Number of output channels.
 - `hidden_channels`: Width of the hidden representation.
@@ -163,10 +176,6 @@ julia> size(first(ffno(x, ps, st)))
 (8, 8, 1, 4)
 ```
 """
-
-
-# 6. Complete F-FNO model structure
-
 @concrete struct FactorizedFourierNeuralOperator <:
     AbstractLuxWrapperLayer{:model}
 
@@ -187,7 +196,7 @@ function FactorizedFourierNeuralOperator(
         projection_channels::Integer = 2 * hidden_channels
     )
 
-    @assert !isempty(modes)
+    @assert 1 <= length(modes) <= 3 "FFNO supports only 1D, 2D, and 3D spatial inputs."
     @assert all(>(0), modes)
     @assert in_channels > 0
     @assert out_channels > 0
