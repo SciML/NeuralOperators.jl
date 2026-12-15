@@ -185,6 +185,17 @@ end
         @test inverse(tform, transform(tform, x), x) ≈ x
         @test_throws ArgumentError LaplaceBeltramiTransform(rounded; mass = [1, 2, 3])
 
+        # Column scales do not affect the rank check, but numerical dependence that does
+        # not show on the diagonal of a QR factor does.
+        rescaled = Float32[1 0; 0 1.0f-7; 0 0]
+        for weights in (ones(3), Matrix(1.0I, 3, 3))
+            tform = LaplaceBeltramiTransform(rescaled; mass = weights)
+            @test tform.projection * rescaled ≈ I
+        end
+        bidiagonal = Matrix(Bidiagonal(fill(0.1f0, 12), fill(0.995f0, 11), :U))
+        @test_throws ArgumentError LaplaceBeltramiTransform(bidiagonal; mass = ones(12))
+        @test_throws ArgumentError LaplaceBeltramiTransform(zeros(3, 2); mass = ones(3))
+
         # Other number types are converted before the projection is computed.
         tform = LaplaceBeltramiTransform(BigFloat[1 0; 1 1; 1 2])
         x = inverse(tform, reshape(Float32[1, 2], :, 1, 1), [])

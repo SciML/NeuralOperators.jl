@@ -257,8 +257,10 @@ product, so that they do not depend on how densely each region is sampled.
 
 - The basis is converted to `T` first, and the projection is computed from the converted
   basis in `Float64`, so that analysis and synthesis use the same matrix.
-- With `mass`, the columns of the converted basis must be linearly independent;
-  otherwise an `ArgumentError` is raised. Without `mass`, the projection is the
+- With `mass`, the columns of the converted basis must be numerically linearly
+  independent: after weighting and scaling each column to unit length, the condition
+  number must be below about `1 / (nodes * eps(T))`. Otherwise an `ArgumentError` is
+  raised. Column scales do not matter. Without `mass`, the projection is the
   minimum-norm least-squares fit.
 - A matrix `mass` is factorized densely, which matches the dense setting of
   [`laplace_beltrami_basis`](@ref).
@@ -336,15 +338,18 @@ function l2_projection(basis::AbstractMatrix, mass::AbstractMatrix)
     return l2_projection(basis, cholesky(Hermitian(dense_mass)).U, nothing)
 end
 
-# Least-squares solution of `C * basis * coefficients ≈ C * x` for `C' * C = M`, by a QR
-# factorization of the weighted basis. The basis columns must be linearly independent at
-# the precision of the stored basis.
+# Least-squares solution of `C * basis * coefficients ≈ C * x` for `C' * C = M`, by an
+# SVD of the weighted basis with unit columns. Normalizing first makes the rank check
+# independent of the column scales; the condition number must stay below the inverse
+# precision of the stored basis.
 function l2_projection(basis::AbstractMatrix, C::AbstractMatrix, ::Nothing)
-    Q, R = qr(C * widen_float.(basis))
-    scales = abs.(diag(R))
-    minimum(scales) > size(basis, 1) * eps(float(eltype(basis))) * maximum(scales) ||
-        throw(ArgumentError("the basis columns are linearly dependent"))
-    return UpperTriangular(R) \ (Matrix(Q)' * C)
+    weighted = C * widen_float.(basis)
+    scales = sqrt.(vec(sum(abs2, weighted; dims = 1)))
+    all(>(0), scales) || throw(ArgumentError("the basis has a zero column"))
+    U, S, V = svd(weighted ./ scales')
+    minimum(S) > size(basis, 1) * eps(float(eltype(basis))) * maximum(S) ||
+        throw(ArgumentError("the basis columns are numerically linearly dependent"))
+    return (V * Diagonal(inv.(S)) * U' * C) ./ scales
 end
 
 widen_float(x::Real) = float(promote_type(typeof(x), Float64))(x)
