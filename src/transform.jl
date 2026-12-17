@@ -260,7 +260,8 @@ product, so that they do not depend on how densely each region is sampled.
 - With `mass`, the columns of the converted basis must be numerically linearly
   independent: after weighting and scaling each column to unit length, the condition
   number must be below about `1 / (nodes * eps(T))`. Otherwise an `ArgumentError` is
-  raised. Column scales do not matter. Without `mass`, the projection is the
+  raised. Column scales do not matter. This requires at most as many modes as nodes.
+  The mass is converted to `Float64`. Without `mass`, the projection is the
   minimum-norm least-squares fit.
 - A matrix `mass` is factorized densely, which matches the dense setting of
   [`laplace_beltrami_basis`](@ref).
@@ -330,11 +331,11 @@ end
 # The projection is computed in at least `Float64` and converted to `T` afterwards.
 l2_projection(basis::AbstractMatrix, ::Nothing) = pinv(widen_float.(basis))
 function l2_projection(basis::AbstractMatrix, mass::AbstractVector)
-    return l2_projection(basis, Diagonal(sqrt.(widen_float.(mass))), nothing)
+    return l2_projection(basis, Diagonal(sqrt.(Float64.(mass))), nothing)
 end
 function l2_projection(basis::AbstractMatrix, mass::AbstractMatrix)
     # Dense storage also accepts sparse finite element mass matrices.
-    dense_mass = Matrix(widen_float.(mass))
+    dense_mass = Matrix{Float64}(mass)
     return l2_projection(basis, cholesky(Hermitian(dense_mass)).U, nothing)
 end
 
@@ -343,6 +344,9 @@ end
 # independent of the column scales; the condition number must stay below the inverse
 # precision of the stored basis.
 function l2_projection(basis::AbstractMatrix, C::AbstractMatrix, ::Nothing)
+    size(basis, 2) ≤ size(basis, 1) || throw(
+        ArgumentError("with `mass`, the basis cannot have more modes than nodes")
+    )
     weighted = C * widen_float.(basis)
     scales = sqrt.(vec(sum(abs2, weighted; dims = 1)))
     all(>(0), scales) || throw(ArgumentError("the basis has a zero column"))

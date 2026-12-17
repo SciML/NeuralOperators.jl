@@ -196,6 +196,19 @@ end
         @test_throws ArgumentError LaplaceBeltramiTransform(bidiagonal; mass = ones(12))
         @test_throws ArgumentError LaplaceBeltramiTransform(zeros(3, 2); mass = ones(3))
 
+        # More modes than nodes cannot be recovered uniquely with a mass.
+        wide = Float32[1 0 1; 0 1 1]
+        for weights in (ones(2), Matrix(1.0I, 2, 2))
+            @test_throws ArgumentError LaplaceBeltramiTransform(wide; mass = weights)
+        end
+        @test LaplaceBeltramiTransform(wide).projection ≈ pinv([1.0 0 1; 0 1 1])
+
+        # Masses of other number types are converted to `Float64`.
+        for weights in ([1, 2, 3], [2 1 0; 1 2 0; 0 0 1])
+            @test LaplaceBeltramiTransform(rescaled; mass = big.(weights)).projection ≈
+                LaplaceBeltramiTransform(rescaled; mass = Float64.(weights)).projection
+        end
+
         # Other number types are converted before the projection is computed.
         tform = LaplaceBeltramiTransform(BigFloat[1 0; 1 1; 1 2])
         x = inverse(tform, reshape(Float32[1, 2], :, 1, 1), [])
