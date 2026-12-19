@@ -4,6 +4,7 @@ pages = [
         "FNO" => "models/fno.md",
         "DeepONet" => "models/deeponet.md",
         "NOMAD" => "models/nomad.md",
+        "NORM" => "models/norm.md",
     ],
     "Tutorials" => [
         "Solving Burgers Equation" => [

@@ -17,6 +17,7 @@ Currently provided operator architectures are :
   - [Fourier Neural Operators (FNOs)](models/fno.md)
   - [DeepONets](models/deeponet.md)
   - [Nonlinear Manifold Decoders for Operator Learning (NOMADs)](models/nomad.md)
+  - [Neural Operators on Riemannian Manifolds (NORM)](models/norm.md)
 
 ## Reproducibility
 

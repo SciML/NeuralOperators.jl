@@ -20,6 +20,9 @@ withenv(
         @time @safetestset "NOMAD" begin
             include(joinpath(@__DIR__, "models", "nomad_tests.jl"))
         end
+        @time @safetestset "NORM" begin
+            include(joinpath(@__DIR__, "models", "norm_tests.jl"))
+        end
         @time @safetestset "SpectralConv" begin
             include(joinpath(@__DIR__, "layers", "spectral_conv_tests.jl"))
         end
@@ -28,6 +31,9 @@ withenv(
         end
         @time @safetestset "Transform Interface" begin
             include(joinpath(@__DIR__, "layers", "transform_interface_tests.jl"))
+        end
+        @time @safetestset "Laplace-Beltrami Transform" begin
+            include(joinpath(@__DIR__, "layers", "laplace_beltrami_tests.jl"))
         end
         return @time @safetestset "Precompile workload" begin
             include(joinpath(@__DIR__, "precompile_workload.jl"))
