@@ -6,7 +6,13 @@ function complex_affine(xr, xi, wr, wi, br, bi)
 end
 
 function softshrink(x, λ)
-    return sign(x) * max(abs(x) - λ, zero(x))
+    λx = convert(typeof(x), λ)
+
+    return ifelse(
+        iszero(λ),
+        x,
+        sign(x) * max(abs(x) - λx, zero(x))
+    )
 end
 
 function spectral_mlp(z, ps, λ)
@@ -35,10 +41,26 @@ function spectral_mlp(z, ps, λ)
 end
 
 function afno_mixer(x, ps, B, λ)
+    T = recursive_eltype(x, Val(true))
+
+    if T === Float16
+        x32 = Float32.(x)
+        ps32 = map(p -> Float32.(p), ps)
+
+        y32 = afno_mixer_impl(x32, ps32, B, λ)
+
+        return Float16.(y32)
+    end
+
+    return afno_mixer_impl(x, ps, B, λ)
+end
+
+
+function afno_mixer_impl(x, ps, B, λ)
     spatial_dims = 1:(ndims(x) - 2)
 
     L = prod(size(x)[1:(end - 2)])
-    scale = sqrt(convert(eltype(x), L))
+    scale = convert(eltype(x), sqrt(L))
 
     z = rfft(x, spatial_dims) ./ scale
 
@@ -116,14 +138,14 @@ function LuxCore.initialparameters(
     M = D * layer.expansion
 
     return (;
-        Wr1 = 0.02f0 .* randn(rng, Float32, M, D, B),
-        Wi1 = 0.02f0 .* randn(rng, Float32, M, D, B),
+        Wr1 = 0.1f0 .* randn(rng, Float32, M, D, B),
+        Wi1 = 0.1f0 .* randn(rng, Float32, M, D, B),
 
         br1 = zeros(Float32, M, 1, B),
         bi1 = zeros(Float32, M, 1, B),
 
-        Wr2 = 0.02f0 .* randn(rng, Float32, D, M, B),
-        Wi2 = 0.02f0 .* randn(rng, Float32, D, M, B),
+        Wr2 = 0.1f0 .* randn(rng, Float32, D, M, B),
+        Wi2 = 0.1f0 .* randn(rng, Float32, D, M, B),
 
         br2 = zeros(Float32, D, 1, B),
         bi2 = zeros(Float32, D, 1, B),
@@ -214,8 +236,8 @@ function AFNOBlock(
         sparsity_threshold
     )
 
-    norm1 = LayerNorm((channels,))
-    norm2 = LayerNorm((channels,))
+    norm1 = LayerNorm((channels,); dims = 1)
+    norm2 = LayerNorm((channels,); dims = 1)
 
     mlp = Chain(
         Dense(channels => channels * mlp_ratio, activation),
@@ -279,7 +301,7 @@ spectral mixing and soft-thresholding in the Fourier domain.
 - `num_blocks`: Number of independent spectral channel blocks.
 - `expansion`: Expansion factor of the spectral MLP.
 - `mlp_ratio`: Expansion factor of the spatial MLP.
-- `sparsity_threshold`: Nonnegative soft-thresholding parameter.
+- `sparsity_threshold`: Nonnegative soft-thresholding parameter. Setting it to zero disables spectral sparsification.
 - `activation`: Activation function used in the lifting, projection,
   and spatial MLP layers.
 
@@ -290,6 +312,14 @@ The output has shape `(spatial_dims..., out_channels, batch_size)`.
 
 The model preserves spatial resolution and supports multidimensional
 spatial inputs.
+
+When using Reactant, spatial dimensionality is currently limited to
+three due to the underlying FFT implementation. Native CPU execution
+supports higher-dimensional spatial inputs.
+
+For Float16 inputs, the spectral mixer temporarily promotes its
+inputs and parameters to Float32 for Fourier transforms and spectral
+mixing. The output is converted back to Float16.
 
 # Examples
 

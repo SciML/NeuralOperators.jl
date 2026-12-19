@@ -277,5 +277,413 @@ end
             end
         end
     end
+    @testset "Zero sparsity threshold gradient" begin
+        rng = StableRNG(12345)
+
+        layer = NeuralOperators.AFNOSpectralMixing(2, 1, 1, 0.0f0)
+
+        ps, st = Lux.setup(rng, layer)
+        ps = map(p -> zero.(p), ps)
+
+        x = ones(Float32, 4, 2, 1)
+
+        y, _ = layer(x, ps, st)
+        @test y ≈ x
+
+        h = 0.01f0
+
+        ps_plus = deepcopy(ps)
+        ps_minus = deepcopy(ps)
+
+        ps_plus.br2[1, 1, 1] += h
+        ps_minus.br2[1, 1, 1] -= h
+
+        loss_plus = sum(abs2, first(layer(x, ps_plus, st)))
+        loss_minus = sum(abs2, first(layer(x, ps_minus, st)))
+
+        grad_fd = (loss_plus - loss_minus) / (2 * h)
+
+        @test abs(grad_fd) > 1.0f-2
+
+        if REACTANT_AVAILABLE
+            xdev = reactant_device(; force = true)
+
+            x_ra = x |> xdev
+            ps_ra, st_ra = (ps, st) |> xdev
+
+            _, dps_ra = ∇sumabs2_reactant(
+                layer, x_ra, ps_ra, st_ra
+            )
+
+            grad_ra = cpu_device()(dps_ra).br2[1, 1, 1]
+
+            @test isapprox(
+                grad_fd, grad_ra;
+                atol = 1.0f-3, rtol = 1.0f-2
+            )
+        end
+    end
+
+    @testset "Float16 FFT normalization" begin
+        rng = StableRNG(12345)
+
+        model = AdaptiveFourierNeuralOperator(
+            2, 1, 4;
+            num_layers = 1,
+            num_blocks = 2
+        )
+
+        ps, st = Lux.setup(rng, model)
+
+        for spatial_shape in ((7, 6), (256, 256))
+            x = rand(rng, Float32, spatial_shape..., 2, 1)
+
+            x16, ps16, st16 = Lux.f16((x, ps, st))
+
+            y, _ = model(x16, ps16, st16)
+
+            @test size(y) == (spatial_shape..., 1, 1)
+            @test all(isfinite, y)
+        end
+    end
+
+    @testset "Higher-dimensional spatial inputs" begin
+        rng = StableRNG(12345)
+
+        model = AdaptiveFourierNeuralOperator(
+            2, 1, 4;
+            num_layers = 1,
+            num_blocks = 2
+        )
+
+        ps, st = Lux.setup(rng, model)
+
+        for rank in (4, 5)
+            spatial_shape = ntuple(_ -> 4, rank)
+
+            x = randn(rng, Float32, spatial_shape..., 2, 1)
+
+            y, _ = model(x, ps, st)
+
+            @test size(y) == (spatial_shape..., 1, 1)
+            @test all(isfinite, y)
+        end
+    end
+    @testset "Channel-wise LayerNorm" begin
+        rng = StableRNG(12345)
+
+        block = NeuralOperators.AFNOBlock(4; num_blocks = 2)
+
+        ps, st = Lux.setup(rng, block)
+
+        # (height, width, channels, batch)
+        x = reshape(Float32.(1:32), 2, 2, 4, 2)
+
+        for name in (:norm1, :norm2)
+            norm = getproperty(block, name)
+            norm_ps = getproperty(ps, name)
+            norm_st = getproperty(st, name)
+
+            y, _ = NeuralOperators.apply_channelwise(
+                x, norm, norm_ps, norm_st
+            )
+
+            # Output shape preservation
+            @test size(y) == size(x)
+
+            # Spatial independence
+            x_spatial = copy(x)
+            x_spatial[2, 2, :, 1] .+= 100.0f0
+
+            y_spatial, _ = NeuralOperators.apply_channelwise(
+                x_spatial, norm, norm_ps, norm_st
+            )
+
+            @test isapprox(
+                y[1, 1, :, 1],
+                y_spatial[1, 1, :, 1]
+            )
+
+            # Batch independence
+            x_batch = copy(x)
+            x_batch[:, :, :, 2] .+= 100.0f0
+
+            y_batch, _ = NeuralOperators.apply_channelwise(
+                x_batch, norm, norm_ps, norm_st
+            )
+
+            @test isapprox(
+                y[:, :, :, 1],
+                y_batch[:, :, :, 1]
+            )
+
+            # Channel-wise zero mean
+            @test all(
+                v -> abs(v) < 1.0f-5,
+                sum(y; dims = 3) ./ 4
+            )
+
+            # Channel-wise unit variance (up to LayerNorm epsilon)
+            @test isapprox(
+                sum(abs2, y; dims = 3) ./ 4,
+                ones(Float32, 2, 2, 1, 2);
+                atol = 1.0f-5,
+                rtol = 1.0f-5
+            )
+        end
+    end
+
+    @testset "Spectral activity at initialization" begin
+        rng = StableRNG(12345)
+
+        layer = NeuralOperators.AFNOSpectralMixing(
+            8, 4, 2, 0.01f0
+        )
+
+        ps, st = Lux.setup(rng, layer)
+
+        x = randn(rng, Float32, 16, 16, 8, 2)
+        y, _ = layer(x, ps, st)
+
+        @test all(isfinite, y)
+        @test maximum(abs, y .- x) > 1.0f-5
+    end
+    @testset "Soft-thresholding precision preservation" begin
+        for T in (Float16, Float32, Float64)
+            for λ in (0.25f0, 0.25, 0.0f0)
+                x = T(1.5)
+                y = softshrink(x, λ)
+
+                @test typeof(y) === T
+                @test y ≈ T(1.5 - λ)
+            end
+        end
+    end
+
+    @testset "Spectral parameter gradients at initialization" begin
+        rng = StableRNG(12345)
+
+        layer = AFNOSpectralMixing(8, 4, 2, 0.01f0)
+
+        ps, st = Lux.setup(rng, layer)
+
+        x = randn(rng, Float32, 16, 16, 8, 2)
+        y, _ = layer(x, ps, st)
+
+        if REACTANT_AVAILABLE
+            xdev = reactant_device(; force = true)
+
+            x_ra = x |> xdev
+            ps_ra, st_ra = (ps, st) |> xdev
+
+            y_ra, _ = @jit layer(x_ra, ps_ra, st_ra)
+
+            @test isapprox(
+                cpu_device()(y_ra), y;
+                atol = 1.0f-2,
+                rtol = 1.0f-2
+            )
+
+            dx_ra, dps_ra = ∇sumabs2_reactant(
+                layer, x_ra, ps_ra, st_ra
+            )
+
+            dx, dps = (dx_ra, dps_ra) |> cpu_device()
+
+            @test all(isfinite, dx)
+
+            for name in (:Wr1, :Wi1, :Wr2, :Wi2)
+                grad = getproperty(dps, name)
+
+                @test all(isfinite, grad)
+                @test any(!iszero, grad)
+            end
+
+            for name in (:br1, :bi1, :br2, :bi2)
+                grad = getproperty(dps, name)
+
+                @test all(isfinite, grad)
+            end
+        end
+    end
+
+    @testset "Float16 FFT coefficient overflow" begin
+        rng = StableRNG(12345)
+
+        layer = AFNOSpectralMixing(4, 2, 1, 0.0f0)
+
+        ps, st = Lux.setup(rng, layer)
+
+        ps = map(p -> zero.(p), ps)
+
+        # Identity mappings in both spectral layers
+        for b in 1:2
+            for d in 1:2
+                ps.Wr1[d, d, b] = 1.0f0
+                ps.Wr2[d, d, b] = 1.0f0
+            end
+        end
+
+        ps16, st16 = Lux.f16((ps, st))
+
+        x = ones(Float16, 256, 256, 4, 1)
+
+        y, _ = layer(x, ps16, st16)
+
+        @test size(y) == size(x)
+        @test eltype(y) === Float16
+        @test all(isfinite, y)
+
+        # Identity spectral mapping + residual connection
+        @test isapprox(
+            y, Float16(2) .* x;
+            atol = 1.0f-3,
+            rtol = 1.0f-3
+        )
+
+        @testset "Reactant Float16 compatibility" begin
+            if REACTANT_AVAILABLE
+                xdev = reactant_device(; force = true)
+
+                x_ra = x |> xdev
+                ps_ra, st_ra = (ps16, st16) |> xdev
+
+                y_ra, _ = @jit layer(x_ra, ps_ra, st_ra)
+
+                y_cpu = cpu_device()(y_ra)
+
+                @test size(y_cpu) == size(x)
+                @test eltype(y_cpu) === Float16
+                @test all(isfinite, y_cpu)
+
+                @test isapprox(
+                    y_cpu, y;
+                    atol = 1.0f-3,
+                    rtol = 1.0f-3
+                )
+            end
+        end
+    end
+
+    @testset "Mixed-precision spectral correctness" begin
+        rng = StableRNG(12345)
+
+        layer = AFNOSpectralMixing(8, 4, 2, 0.01f0)
+
+        ps, st = Lux.setup(rng, layer)
+
+        ps16, st16 = Lux.f16((ps, st))
+
+        x16 = Float16.(randn(rng, Float32, 8, 8, 8, 2))
+
+        # Reference using promoted half-precision inputs
+        # and parameters
+        x32 = Float32.(x16)
+        ps32 = map(p -> Float32.(p), ps16)
+
+        y_ref, _ = layer(x32, ps32, st16)
+        y_ref = Float16.(y_ref)
+
+        y, _ = layer(x16, ps16, st16)
+
+        @test size(y) == size(x16)
+        @test eltype(y) === Float16
+        @test all(isfinite, y)
+
+        @test isapprox(
+            y, y_ref;
+            atol = 1.0f-3,
+            rtol = 1.0f-3
+        )
+
+        @testset "Reactant mixed precision" begin
+            if REACTANT_AVAILABLE
+                xdev = reactant_device(; force = true)
+
+                x_ra = x16 |> xdev
+                ps_ra, st_ra = (ps16, st16) |> xdev
+
+                y_ra, _ = @jit layer(x_ra, ps_ra, st_ra)
+
+                y_cpu = cpu_device()(y_ra)
+
+                @test size(y_cpu) == size(x16)
+                @test eltype(y_cpu) === Float16
+                @test all(isfinite, y_cpu)
+
+                @test isapprox(
+                    y_cpu, y_ref;
+                    atol = 1.0f-2,
+                    rtol = 1.0f-2
+                )
+            end
+        end
+    end
+
+    @testset "Float64 precision preservation" begin
+        rng = StableRNG(12345)
+
+        layer = AFNOSpectralMixing(4, 2, 2, 0.01f0)
+
+        ps, st = Lux.setup(rng, layer)
+
+        ps64, st64 = Lux.f64((ps, st))
+
+        x = randn(rng, Float64, 4, 4, 4, 2)
+
+        y, _ = layer(x, ps64, st64)
+
+        y_ref = afno_reference(x, ps64, 2, 0.01f0)
+
+        @test eltype(y) === Float64
+        @test size(y) == size(x)
+        @test all(isfinite, y)
+
+        @test isapprox(
+            y, y_ref;
+            atol = 1.0e-10,
+            rtol = 1.0e-10
+        )
+    end
+
+    @testset "Float16 spectral gradients" begin
+        if REACTANT_AVAILABLE
+            rng = StableRNG(12345)
+
+            layer = AFNOSpectralMixing(8, 4, 2, 0.01f0)
+
+            ps, st = Lux.setup(rng, layer)
+            ps16, st16 = Lux.f16((ps, st))
+
+            x16 = Float16.(randn(rng, Float32, 8, 8, 8, 2))
+
+            xdev = reactant_device(; force = true)
+
+            x_ra = x16 |> xdev
+            ps_ra, st_ra = (ps16, st16) |> xdev
+
+            dx_ra, dps_ra = ∇sumabs2_reactant(
+                layer, x_ra, ps_ra, st_ra
+            )
+
+            dx, dps = (dx_ra, dps_ra) |> cpu_device()
+
+            @test size(dx) == size(x16)
+            @test all(isfinite, dx)
+
+            for name in keys(dps)
+                grad = getproperty(dps, name)
+                param = getproperty(ps16, name)
+
+                @test size(grad) == size(param)
+                @test all(isfinite, grad)
+            end
+
+            for name in (:Wr1, :Wi1, :Wr2, :Wi2)
+                @test any(!iszero, getproperty(dps, name))
+            end
+        end
+    end
+
 
 end

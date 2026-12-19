@@ -60,6 +60,20 @@ real-valued trainable parameters, including weights and biases.
 The block-diagonal structure reduces spectral channel-mixing complexity
 while keeping the number of parameters independent of spatial resolution.
 
+## Backend compatibility
+
+Native CPU forward execution supports higher-dimensional spatial
+inputs, including four and five spatial dimensions.
+
+Reactant execution is currently limited to three spatial dimensions
+because of the underlying FFT transform rank restriction.
+
+Setting `sparsity_threshold=0` disables spectral sparsification.
+
+For Float16 inputs, the spectral mixer temporarily promotes its
+inputs and parameters to Float32 for Fourier transforms and spectral
+mixing. The output is converted back to Float16.
+
 ## Usage
 
 ```@example afno
