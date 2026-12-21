@@ -28,4 +28,9 @@ using Lux, NeuralOperators, Random, Test
             ),
         ),
     ) == (2, 2)
+
+    basis = laplace_beltrami_basis(reshape(0.0:7.0, 1, :), [1:7 2:8]', 2)
+    norm = NORM(LaplaceBeltramiTransform(basis.basis; basis.mass); chs = (1, 2, 2, 2, 1))
+    ps, st = Lux.setup(rng, norm)
+    @test size(first(norm(rand(rng, Float32, 8, 1, 1), ps, st))) == (8, 1, 1)
 end
