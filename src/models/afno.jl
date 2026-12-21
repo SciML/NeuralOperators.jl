@@ -207,6 +207,24 @@ function apply_channelwise(x, layer, ps, st)
     return y, st_new
 end
 
+function apply_channelwise(x, layer::LayerNorm, ps, st)
+    N = ndims(x)
+
+    perm = (N - 1, ntuple(identity, N - 2)..., N)
+
+    x_perm = permutedims(x, perm)
+
+    perm_shape = size(x_perm)
+
+    x_flat = reshape(x_perm, perm_shape[1], :)
+
+    y_flat, st_new = layer(x_flat, ps, st)
+
+    y_perm = reshape(y_flat, perm_shape)
+
+    return permutedims(y_perm, invperm(perm)), st_new
+end
+
 
 @concrete struct AFNOBlock <:
     AbstractLuxContainerLayer{(:norm1, :spectral, :norm2, :mlp)}

@@ -9,10 +9,14 @@ spectral sparsity.
 
 ## Spectral mixing
 
-Given an input $x$, its Fourier representation is
+Given an input $x$, let $L = \prod_{i=1}^{d} N_i$ denote the total
+number of spatial grid points, where $N_i$ is the size of the
+$i$-th spatial dimension.
+
+Its normalized Fourier representation is
 
 ```math
-z = \mathcal{F}(x)
+z = \frac{\mathcal{F}(x)}{\sqrt{L}}
 ```
 
 The hidden channels are partitioned into $B$ independent blocks.
@@ -36,13 +40,19 @@ S_\lambda(t) = \operatorname{sign}(t)\max(|t|-\lambda,0)
 ```
 
 The thresholding operation is applied separately to the real and
-imaginary components of the transformed Fourier coefficients.
+imaginary components of the transformed, normalized Fourier
+coefficients. Accordingly, the sparsity threshold $\lambda$ operates
+on the normalized spectral coefficients.
 
 The spectral mixing layer returns
 
 ```math
-y = x + \mathcal{F}^{-1}(S_\lambda(q))
+y = x + \sqrt{L}\mathcal{F}^{-1}(S_\lambda(q))
 ```
+
+Here, $\mathcal{F}$ denotes the real-valued input Fourier transform
+(`rfft`) and $\mathcal{F}^{-1}$ denotes its corresponding inverse
+(`irfft`). Both transforms operate over the spatial dimensions.
 
 ## Parameter complexity
 

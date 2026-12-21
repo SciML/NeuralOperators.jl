@@ -370,13 +370,13 @@ end
         end
     end
     @testset "Channel-wise LayerNorm" begin
+
         rng = StableRNG(12345)
 
         block = NeuralOperators.AFNOBlock(4; num_blocks = 2)
 
         ps, st = Lux.setup(rng, block)
 
-        # (height, width, channels, batch)
         x = reshape(Float32.(1:32), 2, 2, 4, 2)
 
         for name in (:norm1, :norm2)
@@ -384,14 +384,33 @@ end
             norm_ps = getproperty(ps, name)
             norm_st = getproperty(st, name)
 
+            for dims in ((7,), (3, 5), (3, 5, 7), (2, 3, 4, 5), (2, 3, 4, 5, 6))
+                x_rank = randn(rng, Float32, dims..., 4, 2)
+
+                y_rank, _ = NeuralOperators.apply_channelwise(
+                    x_rank, norm, norm_ps, norm_st
+                )
+
+                y_ref = similar(x_rank)
+
+                for I in CartesianIndices(dims), b in 1:2
+                    v = reshape(x_rank[Tuple(I)..., :, b], 4, 1)
+
+                    v_norm, _ = norm(v, norm_ps, norm_st)
+
+                    y_ref[Tuple(I)..., :, b] .= vec(v_norm)
+                end
+
+                @test size(y_rank) == size(x_rank)
+                @test isapprox(y_rank, y_ref; atol = 1.0f-5, rtol = 1.0f-5)
+            end
+
             y, _ = NeuralOperators.apply_channelwise(
                 x, norm, norm_ps, norm_st
             )
 
-            # Output shape preservation
             @test size(y) == size(x)
 
-            # Spatial independence
             x_spatial = copy(x)
             x_spatial[2, 2, :, 1] .+= 100.0f0
 
@@ -404,7 +423,6 @@ end
                 y_spatial[1, 1, :, 1]
             )
 
-            # Batch independence
             x_batch = copy(x)
             x_batch[:, :, :, 2] .+= 100.0f0
 
@@ -417,13 +435,11 @@ end
                 y_batch[:, :, :, 1]
             )
 
-            # Channel-wise zero mean
             @test all(
                 v -> abs(v) < 1.0f-5,
                 sum(y; dims = 3) ./ 4
             )
 
-            # Channel-wise unit variance (up to LayerNorm epsilon)
             @test isapprox(
                 sum(abs2, y; dims = 3) ./ 4,
                 ones(Float32, 2, 2, 1, 2);

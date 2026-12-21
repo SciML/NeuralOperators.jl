@@ -34,6 +34,7 @@ withenv(
         end
         @time @safetestset "Adaptive Fourier Neural Operator" begin
             include(joinpath(@__DIR__, "models", "afno_tests.jl"))
+        end
         @time @safetestset "Laplace-Beltrami Transform" begin
             include(joinpath(@__DIR__, "layers", "laplace_beltrami_tests.jl"))
         end
