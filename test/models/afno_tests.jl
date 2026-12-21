@@ -685,5 +685,20 @@ end
         end
     end
 
+    @testset "Integer input compatibility" begin
+        block = AFNOBlock(4; num_blocks = 2)
+        ps, st = Lux.setup(rng, block)
+
+        x = rand(rng, 1:10, 16, 4, 1)
+
+        y, _ = block(x, ps, st)
+        y_float, _ = block(Float32.(x), ps, st)
+
+        @test size(y) == size(x)
+        @test eltype(y) == Float32
+        @test all(isfinite, y)
+        @test y ≈ y_float
+    end
+
 
 end

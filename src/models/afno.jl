@@ -248,6 +248,8 @@ function AFNOBlock(
 end
 
 function (block::AFNOBlock)(x, ps, st)
+    x = eltype(x) <: Integer ? Float32.(x) : x
+
     v, st1 = apply_channelwise(
         x, block.norm1, ps.norm1, st.norm1
     )
