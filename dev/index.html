@@ -10,10 +10,10 @@ Pkg.add(&quot;NeuralOperators&quot;)</code></pre><p>Currently provided operator 
   <span class="sgr90">[d7ba0133] </span>Git v1.6.0
   <span class="sgr90">[b2108857] </span>Lux v1.33.0
   <span class="sgr90">[23992714] </span>MAT v0.13.0
-  <span class="sgr90">[f1d291b0] </span>MLUtils v0.4.16
+  <span class="sgr90">[f1d291b0] </span>MLUtils v0.4.17
   <span class="sgr90">[ea5c82af] </span>NeuralOperators v0.7.5 `.`
-  <span class="sgr90">[3bd65402] </span>Optimisers v0.4.13
-  <span class="sgr90">[3c362404] </span>Reactant v0.2.318
+  <span class="sgr90">[3bd65402] </span>Optimisers v0.4.14
+  <span class="sgr90">[3c362404] </span>Reactant v0.2.320
   <span class="sgr90">[6c6a2e73] </span>Scratch v1.3.0
   <span class="sgr90">[de0858da] </span>Printf v1.11.0</code></pre></details><details><summary>and using this machine and Julia version.</summary><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Julia Version 1.13.5
 Commit f7631d18750 (2026-12-10 07:42 UTC)
@@ -30,7 +30,7 @@ Environment:
   JULIA_CPU_THREADS = 4
   JULIA_NUM_PRECOMPILE_TASKS = 4
   JULIA_PKG_SERVER = http://pkg-cache.pkg-cache.svc.cluster.local</code></pre></details><details><summary>A more complete overview of all dependencies and their versions is also provided.</summary><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr32"><span class="sgr1">Status</span></span> `~/_work/NeuralOperators.jl/NeuralOperators.jl/Manifest.toml`
-  <span class="sgr90">[47edcb42] </span>ADTypes v1.25.0
+  <span class="sgr90">[47edcb42] </span>ADTypes v1.25.1
   <span class="sgr90">[a4c015fc] </span>ANSIColoredPrinters v0.0.1
   <span class="sgr90">[621f4979] </span>AbstractFFTs v1.5.0
   <span class="sgr90">[1520ce14] </span>AbstractTrees v0.4.5
@@ -66,7 +66,7 @@ Environment:
   <span class="sgr90">[5ae59095] </span>Colors v0.13.4
   <span class="sgr90">[38540f10] </span>CommonSolve v0.2.14
   <span class="sgr90">[bbf7d656] </span>CommonSubexpressions v0.3.1
-  <span class="sgr90">[f70d9fcc] </span>CommonWorldInvalidations v1.2.2
+  <span class="sgr90">[f70d9fcc] </span>CommonWorldInvalidations v1.2.3
   <span class="sgr90">[34da2185] </span>Compat v4.18.1
 <span class="sgr33">⌅</span> <span class="sgr90">[9db33cc3] </span>CompilerCaching v0.5.4
   <span class="sgr90">[a33af91c] </span>CompositionsBase v0.1.2
@@ -142,7 +142,7 @@ Environment:
   <span class="sgr90">[842dd82b] </span>InlineStrings v2.0.1
   <span class="sgr90">[18e54dd8] </span>IntegerMathUtils v0.1.4
   <span class="sgr90">[a98d9a8b] </span>Interpolations v0.16.3
-  <span class="sgr90">[d1acc4aa] </span>IntervalArithmetic v1.0.15
+  <span class="sgr90">[d1acc4aa] </span>IntervalArithmetic v1.0.16
   <span class="sgr90">[8197267c] </span>IntervalSets v0.7.15
   <span class="sgr90">[3587e190] </span>InverseFunctions v0.1.18
   <span class="sgr90">[41ab1584] </span>InvertedIndices v1.3.1
@@ -151,7 +151,7 @@ Environment:
   <span class="sgr90">[c8e1da08] </span>IterTools v1.11.0
   <span class="sgr90">[82899510] </span>IteratorInterfaceExtensions v1.0.0
   <span class="sgr90">[692b3bcd] </span>JLLWrappers v1.8.0
-  <span class="sgr90">[682c06a0] </span>JSON v1.13.4
+  <span class="sgr90">[682c06a0] </span>JSON v1.14.0
   <span class="sgr90">[b835a17e] </span>JpegTurbo v0.1.6
 <span class="sgr32">⌃</span> <span class="sgr90">[63c18a36] </span>KernelAbstractions v0.9.48
   <span class="sgr90">[5ab0869b] </span>KernelDensity v0.6.13
@@ -169,7 +169,7 @@ Environment:
   <span class="sgr90">[23992714] </span>MAT v0.13.0
   <span class="sgr90">[c2834f40] </span>MLCore v1.1.0
   <span class="sgr90">[7e8f7934] </span>MLDataDevices v1.18.2
-  <span class="sgr90">[f1d291b0] </span>MLUtils v0.4.16
+  <span class="sgr90">[f1d291b0] </span>MLUtils v0.4.17
   <span class="sgr90">[3da0fdf6] </span>MPIPreferences v0.1.12
   <span class="sgr90">[1914dd2f] </span>MacroTools v0.5.17
   <span class="sgr90">[ee78f7c6] </span>Makie v0.24.17
@@ -188,7 +188,7 @@ Environment:
   <span class="sgr90">[510215fc] </span>Observables v0.5.7
   <span class="sgr90">[6fe1bfb0] </span>OffsetArrays v1.18.0
   <span class="sgr90">[52e1d378] </span>OpenEXR v0.3.3
-  <span class="sgr90">[3bd65402] </span>Optimisers v0.4.13
+  <span class="sgr90">[3bd65402] </span>Optimisers v0.4.14
   <span class="sgr90">[bac558e1] </span>OrderedCollections v2.0.3
   <span class="sgr90">[90014a1f] </span>PDMats v0.11.41
   <span class="sgr90">[f57f5aa1] </span>PNGFiles v0.4.5
@@ -210,7 +210,7 @@ Environment:
   <span class="sgr90">[1fd47b50] </span>QuadGK v2.11.3
   <span class="sgr90">[b3c3ace0] </span>RangeArrays v0.3.2
   <span class="sgr90">[c84ed2f1] </span>Ratios v0.4.5
-  <span class="sgr90">[3c362404] </span>Reactant v0.2.318
+  <span class="sgr90">[3c362404] </span>Reactant v0.2.320
   <span class="sgr90">[a3311ec8] </span>ReactantCore v0.1.28
   <span class="sgr90">[189a3867] </span>Reexport v1.2.2
   <span class="sgr90">[2792f1a3] </span>RegistryInstances v0.1.0
@@ -218,7 +218,7 @@ Environment:
   <span class="sgr90">[ae029012] </span>Requires v1.3.1
   <span class="sgr90">[79098fc4] </span>Rmath v0.9.0
   <span class="sgr90">[f2b01f46] </span>Roots v3.0.18
-  <span class="sgr90">[5eaf0fd0] </span>RoundingEmulator v0.2.1
+  <span class="sgr90">[5eaf0fd0] </span>RoundingEmulator v0.2.2
   <span class="sgr90">[fdea26ae] </span>SIMD v3.10.1
   <span class="sgr90">[431bcebd] </span>SciMLPublic v1.3.1
   <span class="sgr90">[7e506255] </span>ScopedValues v1.6.2
@@ -261,7 +261,7 @@ Environment:
   <span class="sgr90">[e3aaa7dc] </span>WebP v0.1.3
   <span class="sgr90">[d49dbf32] </span>WeightInitializers v1.3.8
   <span class="sgr90">[efce3f68] </span>WoodburyMatrices v1.1.0
-  <span class="sgr90">[6e34b625] </span>Bzip2_jll v1.0.10
+  <span class="sgr90">[6e34b625] </span>Bzip2_jll v1.0.11
   <span class="sgr90">[4e9b3aee] </span>CRlibm_jll v1.0.3+0
   <span class="sgr90">[83423d85] </span>Cairo_jll v1.18.8+1
   <span class="sgr90">[a38c48d9] </span>CoreMath_jll v0.1.0+0
@@ -293,13 +293,13 @@ Environment:
   <span class="sgr90">[ad6e5548] </span>LibTracyClient_jll v0.13.1+0
 <span class="sgr33">⌅</span> <span class="sgr90">[e9f186c6] </span>Libffi_jll v3.4.7+0
   <span class="sgr90">[7e76a0d4] </span>Libglvnd_jll v1.7.2+0
-  <span class="sgr90">[94ce4f54] </span>Libiconv_jll v1.18.1
+  <span class="sgr90">[94ce4f54] </span>Libiconv_jll v1.18.2
   <span class="sgr90">[4b2f31a3] </span>Libmount_jll v2.42.4+0
   <span class="sgr90">[89763e89] </span>Libtiff_jll v4.7.3+0
   <span class="sgr90">[38a345b3] </span>Libuuid_jll v2.42.4+0
   <span class="sgr90">[856f044c] </span>MKL_jll v2025.2.0+0
-  <span class="sgr90">[b5ada748] </span>MPIABI_jll v1.0.1+0
-  <span class="sgr90">[7cb0a576] </span>MPICH_jll v5.0.3+0
+  <span class="sgr90">[b5ada748] </span>MPIABI_jll v1.0.2+0
+  <span class="sgr90">[7cb0a576] </span>MPICH_jll v5.0.4+0
   <span class="sgr90">[f1f71cc9] </span>MPItrampoline_jll v5.5.7+0
   <span class="sgr90">[9237b28f] </span>MicrosoftMPI_jll v10.1.5+0
   <span class="sgr90">[e7412a2a] </span>Ogg_jll v1.3.6+0
@@ -312,9 +312,9 @@ Environment:
   <span class="sgr90">[91d4177d] </span>Opus_jll v1.6.1+0
   <span class="sgr90">[36c8627f] </span>Pango_jll v1.58.3+0
   <span class="sgr90">[30392449] </span>Pixman_jll v0.46.4+0
-  <span class="sgr90">[0192cb87] </span>Reactant_jll v0.0.457+0
+  <span class="sgr90">[0192cb87] </span>Reactant_jll v0.0.460+1
   <span class="sgr90">[f50d1b31] </span>Rmath_jll v0.5.2+0
-  <span class="sgr90">[02c8fc9c] </span>XML2_jll v2.15.6
+  <span class="sgr90">[02c8fc9c] </span>XML2_jll v2.15.7
   <span class="sgr90">[ffd25f8a] </span>XZ_jll v5.8.5+0
   <span class="sgr90">[4f6342f7] </span>Xorg_libX11_jll v1.8.14+1
   <span class="sgr90">[0c0b7dd1] </span>Xorg_libXau_jll v1.0.13+0
@@ -408,4 +408,4 @@ Environment:
   <span class="sgr90">[8e850b90] </span>libblastrampoline_jll v5.15.0+0
   <span class="sgr90">[8e850ede] </span>nghttp2_jll v1.70.0+0
   <span class="sgr90">[3f19e933] </span>p7zip_jll v17.8.5+0
-<span class="sgr36"><span class="sgr1">Info</span></span> Packages marked with <span class="sgr32">⌃</span> and <span class="sgr33">⌅</span> have new versions available. Those with <span class="sgr32">⌃</span> may be upgradable, but those with <span class="sgr33">⌅</span> are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></details><p>You can also download the <a href="https://github.com/SciML/NeuralOperators.jl/tree/gh-pages/v0.7.5/assets/Manifest.toml">manifest</a> file and the <a href="https://github.com/SciML/NeuralOperators.jl/tree/gh-pages/v0.7.5/assets/Project.toml">project</a> file.</p></article><nav class="docs-footer"><a class="docs-footer-nextpage" href="models/fno/">FNO »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 20 December 2026 07:32">Sunday 20 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+<span class="sgr36"><span class="sgr1">Info</span></span> Packages marked with <span class="sgr32">⌃</span> and <span class="sgr33">⌅</span> have new versions available. Those with <span class="sgr32">⌃</span> may be upgradable, but those with <span class="sgr33">⌅</span> are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></details><p>You can also download the <a href="https://github.com/SciML/NeuralOperators.jl/tree/gh-pages/v0.7.5/assets/Manifest.toml">manifest</a> file and the <a href="https://github.com/SciML/NeuralOperators.jl/tree/gh-pages/v0.7.5/assets/Project.toml">project</a> file.</p></article><nav class="docs-footer"><a class="docs-footer-nextpage" href="models/fno/">FNO »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 22 December 2026 13:25">Tuesday 22 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
