@@ -29,3 +29,11 @@ updates:
       all-julia-packages:
         patterns:
           - "*"
+  - package-ecosystem: "julia"
+    directory: "/test/qa"
+    schedule:
+      interval: "daily"
+    groups:
+      all-julia-packages:
+        patterns:
+          - "*"
