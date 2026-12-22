@@ -35,14 +35,14 @@ using Lux, NeuralOperators, Random, Test
 
     @test size(first(norm(rand(rng, Float32, 8, 1, 1), ps, st))) == (8, 1, 1)
 
-        afno = AdaptiveFourierNeuralOperator(
+    afno = AdaptiveFourierNeuralOperator(
         2, 1, 8; num_layers = 2, num_blocks = 4
     )
-        ps, st = Lux.setup(rng, afno)
+    ps, st = Lux.setup(rng, afno)
 
-        x = rand(rng, Float32, 16, 16, 2, 3)
-        y, _ = afno(x, ps, st)
+    x = rand(rng, Float32, 16, 16, 2, 3)
+    y, _ = afno(x, ps, st)
 
-        @test size(y) == (16, 16, 1, 3)
-        @test all(isfinite, y)
+    @test size(y) == (16, 16, 1, 3)
+    @test all(isfinite, y)
 end
