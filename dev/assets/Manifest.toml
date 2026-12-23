@@ -2133,7 +2133,7 @@ version = "1.3.0"
 deps = ["AbstractFFTs", "ConcreteStructs", "FFTW", "LinearAlgebra", "Lux", "LuxCore", "LuxLib", "NNlib", "PrecompileTools", "Random", "SciMLPublic", "WeightInitializers"]
 path = "."
 uuid = "ea5c82af-86e5-48da-8ee1-382d6ad7af4b"
-version = "0.7.5"
+version = "0.7.6"
 
 [[deps.ObjectFile]]
 deps = ["Reexport", "StructIO"]
