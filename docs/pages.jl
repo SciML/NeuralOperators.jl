@@ -2,6 +2,7 @@ pages = [
     "NeuralOperators.jl" => "index.md",
     "Pre-built Models" => [
         "FNO" => "models/fno.md",
+        "AFNO" => "models/afno.md",
         "DeepONet" => "models/deeponet.md",
         "NOMAD" => "models/nomad.md",
         "NORM" => "models/norm.md",

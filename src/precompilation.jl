@@ -9,6 +9,14 @@
         x = rand(rng, Float32, 8, 1, 1)
         first(fno(x, fno_ps, fno_st))
 
+        afno = AdaptiveFourierNeuralOperator(
+            1, 1, 4; num_layers = 1, num_blocks = 2
+        )
+
+        afno_ps, afno_st = Lux.setup(rng, afno)
+
+        first(afno(x, afno_ps, afno_st))
+
         deeponet = DeepONet(; branch = (4, 3), trunk = (1, 3))
         deeponet_ps, deeponet_st = Lux.setup(rng, deeponet)
         first(
