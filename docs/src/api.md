@@ -11,6 +11,7 @@ DeepONet
 FourierNeuralOperator
 AdaptiveFourierNeuralOperator
 NORM
+GNOT
 ```
 
 ## Building blocks

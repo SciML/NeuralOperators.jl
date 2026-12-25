@@ -23,6 +23,9 @@ withenv(
         @time @safetestset "NORM" begin
             include(joinpath(@__DIR__, "models", "norm_tests.jl"))
         end
+        @time @safetestset "GNOT" begin
+            include(joinpath(@__DIR__, "models", "gnot_tests.jl"))
+        end
         @time @safetestset "SpectralConv" begin
             include(joinpath(@__DIR__, "layers", "spectral_conv_tests.jl"))
         end
