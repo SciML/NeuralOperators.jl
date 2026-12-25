@@ -21,7 +21,7 @@ z_t = q_t + \sum_{s} \frac{q_t \cdot k_s}{\sum_{s'} q_t \cdot k_{s'}} \, v_s
 The weights are nonnegative and sum to one over $s$. Because they factor into $q_t$ and
 $k_s$, the sums over $s$ are computed once and shared by all queries, so the cost is linear
 in the number of points rather than quadratic. With several heads, the channels are split
-into groups that attend independently.
+into groups that attend independently, and the softmax is taken within each group.
 
 The cross-attention adds one such sum for every input function, each with its own key and
 value projections:
@@ -49,7 +49,8 @@ Query points and input functions have the shape `(points, channels, batch)`. An 
 function is usually given as its coordinates concatenated with its values. Global
 parameters of a sample can be appended to the query points as extra channels after the
 coordinates; `space_dim` then tells the gating networks how many leading channels are
-coordinates.
+coordinates. Alternatively, as in the paper, a parameter vector of length $p$ can be passed
+as an input function with a single point, of shape `(1, p, batch)`.
 
 ```@example gnot
 using NeuralOperators, Lux, Random
@@ -97,7 +98,25 @@ size(first(gnot((x_fine, (f1, f2)), ps, st)))
 
 See [`GNOT`](@ref) for the complete constructor documentation.
 
+## Differences from the paper
+
+This layer follows the reference implementation released with the paper, which departs
+from the equations of the paper in the following places. The formulas above describe the
+implementation.
+
+- **Aggregation over input functions.** The paper averages the cross-attention terms of
+  the $L$ input functions, with a factor $1/L$ in front of the sum over $i$ (Eq. 7). The
+  implementation sums them.
+- **Skip term of the self-attention.** The self-attention of the paper (Eq. 9) has no
+  $q_t$ term. The implementation adds $q_t$ in the self-attention as it does in the
+  cross-attention.
+- **Layer normalization.** The paper adds the expert mixture to $x_t$ directly (Eq. 11).
+  The implementation normalizes the mixture first, and it also normalizes the query
+  embeddings and the embeddings of every input function before each attention.
+- **Output projection.** The implementation applies a linear layer to the output of each
+  attention.
+
 ## References
 
 - Hao et al., *GNOT: A General Neural Operator Transformer for Operator Learning*.
-  [arXiv:2302.14376](https://arxiv.org/abs/2302.14376).
+  ICML 2023. [arXiv:2302.14376](https://arxiv.org/abs/2302.14376).
