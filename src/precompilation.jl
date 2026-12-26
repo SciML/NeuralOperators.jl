@@ -42,6 +42,10 @@
         norm_ps, norm_st = Lux.setup(rng, norm)
         first(norm(x, norm_ps, norm_st))
 
+        gnot = GNOT(1, (1,), 1; hidden_channels = 2, num_layers = 1, mlp_layers = 1)
+        gnot_ps, gnot_st = Lux.setup(rng, gnot)
+        first(gnot((x, (x,)), gnot_ps, gnot_st))
+
         transform_type = FourierTransform{ComplexF32}((2,))
         transformed = transform(transform_type, x)
         inverse(transform_type, transformed, x)

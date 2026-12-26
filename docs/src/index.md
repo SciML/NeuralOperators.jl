@@ -18,6 +18,7 @@ Currently provided operator architectures are :
   - [DeepONets](models/deeponet.md)
   - [Nonlinear Manifold Decoders for Operator Learning (NOMADs)](models/nomad.md)
   - [Neural Operators on Riemannian Manifolds (NORM)](models/norm.md)
+  - [General Neural Operator Transformers (GNOTs)](models/gnot.md)
 
 ## Reproducibility
 
