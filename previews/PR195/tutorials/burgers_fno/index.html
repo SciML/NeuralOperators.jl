@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>FNO · NeuralOperators.jl</title><meta name="title" content="FNO · NeuralOperators.jl"/><meta property="og:title" content="FNO · NeuralOperators.jl"/><meta property="twitter:title" content="FNO · NeuralOperators.jl"/><meta name="description" content="Documentation for NeuralOperators.jl."/><meta property="og:description" content="Documentation for NeuralOperators.jl."/><meta property="twitter:description" content="Documentation for NeuralOperators.jl."/><meta property="og:url" content="https://docs.sciml.ai/NeuralOperators/stable/tutorials/burgers_fno/"/><meta property="twitter:url" content="https://docs.sciml.ai/NeuralOperators/stable/tutorials/burgers_fno/"/><link rel="canonical" href="https://docs.sciml.ai/NeuralOperators/stable/tutorials/burgers_fno/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="NeuralOperators.jl logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">NeuralOperators.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">NeuralOperators.jl</a></li><li><span class="tocitem">Pre-built Models</span><ul><li><a class="tocitem" href="../../models/fno/">FNO</a></li><li><a class="tocitem" href="../../models/afno/">AFNO</a></li><li><a class="tocitem" href="../../models/deeponet/">DeepONet</a></li><li><a class="tocitem" href="../../models/nomad/">NOMAD</a></li><li><a class="tocitem" href="../../models/norm/">NORM</a></li></ul></li><li><span class="tocitem">Tutorials</span><ul><li><input class="collapse-toggle" id="menuitem-3-1" type="checkbox" checked/><label class="tocitem" for="menuitem-3-1"><span class="docs-label">Solving Burgers Equation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../burgers_deeponet/">DeepONet</a></li><li class="is-active"><a class="tocitem" href>FNO</a><ul class="internal"><li><a class="tocitem" href="#Data-Loading"><span>Data Loading</span></a></li><li><a class="tocitem" href="#Model"><span>Model</span></a></li><li><a class="tocitem" href="#Training"><span>Training</span></a></li><li><a class="tocitem" href="#Plotting"><span>Plotting</span></a></li></ul></li></ul></li><li><a class="tocitem" href="../poisson_equation/">Solving Poisson Equation</a></li><li><a class="tocitem" href="../double_pendulum/">Double Pendulum</a></li></ul></li><li><a class="tocitem" href="../../api/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li><a class="is-disabled">Solving Burgers Equation</a></li><li class="is-active"><a href>FNO</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>FNO</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/NeuralOperators.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/NeuralOperators.jl/blob/main/docs/src/tutorials/burgers_fno.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Burgers-Equation-using-Fourier-Neural-Operator"><a class="docs-heading-anchor" href="#Burgers-Equation-using-Fourier-Neural-Operator">Burgers Equation using Fourier Neural Operator</a><a id="Burgers-Equation-using-Fourier-Neural-Operator-1"></a><a class="docs-heading-anchor-permalink" href="#Burgers-Equation-using-Fourier-Neural-Operator" title="Permalink"></a></h1><h2 id="Data-Loading"><a class="docs-heading-anchor" href="#Data-Loading">Data Loading</a><a id="Data-Loading-1"></a><a class="docs-heading-anchor-permalink" href="#Data-Loading" title="Permalink"></a></h2><pre><code class="language-julia hljs">using DataDeps, MAT, MLUtils
+using Printf
+
+register(
+    DataDep(
+        &quot;BurgersR10&quot;,
+        &quot;&quot;&quot;
+        Burgers&#39; equation dataset from
+        [fourier_neural_operator](https://github.com/zongyi-li/fourier_neural_operator),
+        mirrored at [kks32/sciml-dataset](https://huggingface.co/datasets/kks32/sciml-dataset).
+
+        mapping between initial conditions to the solutions at the last point of time \
+        evolution in some function space.
+
+        u(x,0) -&gt; u(x, time_end):
+
+          * `a`: initial conditions u(x,0)
+          * `u`: solutions u(x,t_end)
+        &quot;&quot;&quot;,
+        &quot;https://huggingface.co/datasets/kks32/sciml-dataset/resolve/982685ff70965591682682dddd284d35e670ac7f/fno/burgers_data_R10.mat&quot;,
+        &quot;d1a0456776255a4bd841dbc18951d3f468266d945d96e24ae531a12f18bb5a1a&quot;,
+    ),
+)
+
+filepath = joinpath(datadep&quot;BurgersR10&quot;, &quot;burgers_data_R10.mat&quot;)
+
+const N = 2048
+const Δsamples = 2^3
+const grid_size = div(2^13, Δsamples)
+const T = Float32
+
+file = matopen(filepath)
+x_data = reshape(T.(collect(read(file, &quot;a&quot;)[1:N, 1:Δsamples:end])), N, :)
+y_data = reshape(T.(collect(read(file, &quot;u&quot;)[1:N, 1:Δsamples:end])), N, :)
+close(file)
+
+x_data = reshape(permutedims(x_data, (2, 1)), grid_size, 1, N);
+y_data = reshape(permutedims(y_data, (2, 1)), grid_size, 1, N);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">1024×1×2048 Array{Float32, 3}:
+[:, :, 1] =
+ 0.6834662
+ 0.6850582
+ 0.68663555
+ 0.68819803
+ 0.6897452
+ 0.6912767
+ 0.6927921
+ 0.6942911
+ 0.6957732
+ 0.697238
+ ⋮
+ 0.66854095
+ 0.6702484
+ 0.6719444
+ 0.6736285
+ 0.6753004
+ 0.6769599
+ 0.67860657
+ 0.68024004
+ 0.68186
+
+[:, :, 2] =
+ 0.7511075
+ 0.75031614
+ 0.74948686
+ 0.74862
+ 0.7477157
+ 0.7467743
+ 0.7457962
+ 0.7447817
+ 0.74373096
+ 0.7426446
+ ⋮
+ 0.75649047
+ 0.756049
+ 0.75556797
+ 0.7550476
+ 0.7544881
+ 0.75388944
+ 0.7532519
+ 0.75257564
+ 0.75186074
+
+[:, :, 3] =
+ -0.41533458
+ -0.4158413
+ -0.41631535
+ -0.416757
+ -0.4171665
+ -0.41754422
+ -0.41789043
+ -0.41820538
+ -0.4184894
+ -0.41874272
+  ⋮
+ -0.40924993
+ -0.4100654
+ -0.41084528
+ -0.4115898
+ -0.4122994
+ -0.41297436
+ -0.41361505
+ -0.41422176
+ -0.41479483
+
+;;; … 
+
+[:, :, 2046] =
+  0.016046494
+  0.008860671
+  0.0016381989
+ -0.005616474
+ -0.012898825
+ -0.020204268
+ -0.02752816
+ -0.034865808
+ -0.04221249
+ -0.04956345
+  ⋮
+  0.07838251
+  0.071710624
+  0.06496665
+  0.05815404
+  0.051276375
+  0.044337366
+  0.03734086
+  0.030290816
+  0.0231913
+
+[:, :, 2047] =
+ 0.36310026
+ 0.36462003
+ 0.36611378
+ 0.36758128
+ 0.36902225
+ 0.3704365
+ 0.37182376
+ 0.37318385
+ 0.37451655
+ 0.37582165
+ ⋮
+ 0.34829122
+ 0.35003418
+ 0.35175335
+ 0.3534485
+ 0.35511935
+ 0.35676563
+ 0.3583871
+ 0.35998356
+ 0.36155468
+
+[:, :, 2048] =
+ 1.0363716
+ 1.0398366
+ 1.0432957
+ 1.0467485
+ 1.0501951
+ 1.0536352
+ 1.0570688
+ 1.0604957
+ 1.0639158
+ 1.067329
+ ⋮
+ 1.0049305
+ 1.0084454
+ 1.0119551
+ 1.0154597
+ 1.0189589
+ 1.0224527
+ 1.025941
+ 1.0294236
+ 1.0329006</code></pre><h2 id="Model"><a class="docs-heading-anchor" href="#Model">Model</a><a id="Model-1"></a><a class="docs-heading-anchor-permalink" href="#Model" title="Permalink"></a></h2><pre><code class="language-julia hljs">using Lux, NeuralOperators, Optimisers,  Random, Reactant
+
+const cdev = cpu_device()
+const xdev = reactant_device(; force=true)
+
+fno = FourierNeuralOperator(
+    (16,), 2, 1, 32; activation=gelu, stabilizer=tanh
+)
+ps, st = Lux.setup(Random.default_rng(), fno) |&gt; xdev;</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">((positional_embedding = NamedTuple(), lifting = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[1.1487694 -0.8561691;;; -0.368977 0.61010784;;; -0.14952996 -0.21342379;;; … ;;; -0.17353544 -0.068398684;;; -1.0557202 -0.7044379;;; -0.99441904 0.8317284]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.4797407, -0.5612881, -0.6075557, 0.17918648, -0.6642681, -0.65044785, -0.040842403, 0.346847, 0.24756435, -0.09776602  …  0.1402793, -0.5600038, -0.23506065, 0.36457142, 0.6745624, 0.5525665, -0.46942958, 0.16160972, 0.3499286, -0.35688046])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[-0.10371562 -0.18101114 … 0.054161817 -0.21536882;;; -0.05645603 -0.10502414 … -0.0046846173 0.16257228;;; 0.17427671 -0.21474627 … 0.17211224 0.16586547;;; … ;;; 0.20568796 -0.14139444 … -0.12718539 0.14134705;;; 0.08504054 0.034934774 … 0.0031534904 -0.10440651;;; 0.15420112 -0.032832015 … -0.14896052 -0.07064306]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.016328081, 0.08987808, 0.119758114, 0.12371272, 0.045072466, -0.10754882, -0.10160607, 0.10268733, -0.007899836, -0.112787575  …  -0.022843897, 0.058686882, -0.0855667, 0.035342097, -0.051383197, -0.018161222, 0.009610593, -0.063281, 0.0272955, 0.076631695]))), fno_blocks = (layer_1 = (layer_1 = (layer_1 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[-0.1453297 0.10877375 … 0.21358609 0.19114804;;; -0.09359433 -0.10868597 … 0.25354904 -0.22544073;;; -0.29138345 0.21446215 … -0.05406704 -0.10662721;;; … ;;; -0.2718108 0.004399009 … -0.08192472 -0.004253811;;; -0.2264482 -0.30266982 … 0.0025942184 -0.09936326;;; 0.29600665 0.26419678 … -0.10621815 -0.10898991]),), layer_2 = (stabilizer = NamedTuple(), conv_layer = (weight = Reactant.ConcretePJRTArray{ComplexF32, 3, 1}(ComplexF32[2.3238194f-5 + 1.7447303f-5im 7.4645764f-6 + 1.7915276f-5im … 2.4136474f-5 - 5.99081f-6im -1.7225944f-5 - 2.396819f-6im; 3.072288f-5 - 1.4013935f-5im 4.222488f-5 - 3.9404116f-5im … -2.995632f-5 + 1.26120685f-5im 3.546649f-5 - 1.6596972f-5im; … ; 7.2509147f-6 - 1.2213335f-5im 3.7200087f-5 - 3.1382948f-5im … -1.9263234f-5 + 1.9477606f-5im 2.17514f-5 + 2.6018686f-5im; 1.641452f-5 - 2.3074299f-5im 2.949127f-5 + 3.6753336f-5im … -2.3759416f-5 - 9.527323f-6im 4.790546f-6 - 2.1285192f-5im;;; -7.0912433f-6 - 3.3710236f-5im 2.1054387f-7 + 3.9417402f-5im … -2.1175822f-5 - 3.2941527f-6im 1.4704769f-5 - 1.0195473f-5im; -9.99987f-6 + 1.1201353f-5im 1.5234887f-5 - 1.6442847f-5im … -2.000953f-5 - 1.2638817f-5im -2.6883046f-5 + 2.4221225f-5im; … ; -4.014278f-5 - 2.8737595f-6im 1.1928947f-5 - 2.3698232f-5im … -2.443133f-6 + 3.2321303f-5im 3.2639182f-5 - 1.542763f-5im; 1.2126305f-5 - 3.907106f-5im 3.9720966f-5 + 3.786156f-5im … 1.703208f-5 - 2.202286f-5im 1.40027805f-5 - 3.120652f-6im;;; 3.513587f-6 - 2.254844f-5im -1.5844313f-5 - 2.0233496f-5im … 3.4871486f-5 - 4.8235556f-6im -3.6177647f-5 - 2.1151132f-5im; -4.0760344f-5 - 3.8190872f-5im 4.29479f-5 + 6.4150464f-7im … 3.230179f-5 - 9.01639f-6im -6.877777f-6 - 1.886371f-5im; … ; -8.833572f-6 - 5.886611f-6im -1.269628f-5 - 2.0154168f-5im … 4.1439467f-5 - 3.022799f-5im 1.449976f-5 + 3.313017f-5im; 2.4375922f-6 - 3.0247526f-5im 3.6372934f-5 - 3.3306576f-5im … -1.3092894f-5 + 3.3543303f-5im -4.1545216f-5 + 7.421678f-6im;;; … ;;; 2.6564734f-5 + 3.561027f-5im 3.7052594f-6 + 6.9312373f-6im … 3.2017044f-6 - 3.6962287f-5im -2.7965796f-5 - 2.1198579f-5im; 3.1542357f-5 + 3.663228f-5im -2.2788412f-5 + 4.2537205f-5im … 2.4199591f-5 + 2.7390002f-5im 4.282537f-5 + 3.2679134f-5im; … ; -1.2287242f-5 + 3.9477156f-5im -1.5006315f-5 + 1.1346907f-5im … 2.6632028f-5 + 2.1128464f-5im -2.6021382f-5 + 4.1767118f-5im; 1.4758784f-5 + 2.8914776f-5im 2.2758422f-6 - 4.2721793f-5im … 2.697871f-5 - 7.3155393f-6im 4.1946212f-5 - 3.172699f-5im;;; -3.058939f-7 + 5.967581f-6im 2.0306667f-5 + 6.7387623f-6im … -1.1737805f-5 + 9.2569235f-6im -3.056158f-5 + 5.6793288f-6im; 3.9425795f-5 + 2.94528f-5im 2.7787255f-5 + 3.597643f-5im … -2.7291391f-5 + 2.3688293f-5im -1.4841216f-5 + 8.336345f-6im; … ; -3.064028f-5 + 2.2949467f-5im 3.4760877f-5 + 3.5228833f-5im … -1.026534f-5 - 1.5052552f-5im 1.7304923f-5 + 1.8802844f-5im; 3.3055247f-5 - 1.8471932f-5im 2.0572255f-5 + 1.8955885f-5im … -1.2974129f-5 + 3.0207832f-5im -1.5118587f-6 - 7.1804707f-6im;;; 1.3983724f-5 + 2.8352033f-5im -3.1943968f-5 + 2.2649074f-5im … -1.1980983f-6 + 3.6388385f-5im 2.4333265f-5 - 1.4649811f-5im; -2.6132384f-5 - 3.797208f-5im -1.4771092f-5 + 3.1403408f-5im … 4.1457028f-5 + 9.383189f-6im 1.7268405f-5 + 3.0376033f-5im; … ; -1.374156f-6 + 2.6328218f-5im 3.2491167f-5 - 2.5873987f-5im … 4.3121174f-5 - 2.403653f-5im 4.7907156f-6 + 1.3202273f-7im; 1.5079805f-5 - 3.445671f-5im -2.7367689f-5 - 4.11353f-5im … -4.9582845f-6 + 3.7885824f-5im 5.757629f-6 + 2.7015034f-5im]),))), layer_2 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[-0.022962047 -0.23626341 … 0.06955888 0.09629702;;; -0.23410667 0.09948393 … 0.21927415 0.15252401;;; -0.30586106 0.056892674 … 0.18234685 0.08566483;;; … ;;; 0.06531707 -0.26242357 … 0.20505588 -0.16594404;;; -0.29272217 0.3035101 … 0.051985323 -0.1740021;;; 0.1739154 -0.21556064 … -0.30075318 0.072768345]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.03531613, 0.11510707, 0.07233681, -0.01656015, 0.031267397, 0.17256738, 0.006600112, 0.051251326, 0.014409776, -0.07265255, 0.03554269, 0.16663454, -0.015822096, -0.09579083, 0.094436355, 0.17433657])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.17074573 -0.007927357 … -0.3194797 0.25379792;;; -0.36544856 -0.38827166 … -0.16090381 0.13339557;;; -0.15356337 -0.23524663 … 0.35760048 -0.32286417;;; … ;;; -0.28703693 0.3714386 … 0.2861708 0.08167479;;; -0.2634426 0.30200478 … 0.31825334 -0.32892415;;; 0.114832446 0.3592626 … -0.06553586 0.018220367]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.09750888, -0.106692284, 0.020053506, -0.11641291, 0.19543022, -0.14091799, 0.037068963, 0.087860554, -0.07819569, 0.24593309  …  -0.08749595, -0.21755809, 0.23803025, 0.03688094, 0.1399982, 0.14615548, -0.19790995, 0.085835725, -0.017280847, -0.10611978])))), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.0213138 -0.33715856 … 0.17711884 0.2525783]),)), layer_2 = (layer_1 = (layer_1 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.26699466 0.0074664894 … -0.08536443 -0.21678662;;; -0.24309453 -0.0016661995 … -0.027876806 -0.13905016;;; 0.051125634 0.2767514 … 0.1536945 0.1550481;;; … ;;; -0.08581149 -0.2975763 … 0.19398656 -0.10724359;;; 0.16812369 -0.18207839 … -0.19460616 0.15182166;;; 0.18564078 -0.19241786 … -0.15219872 -0.17922221]),), layer_2 = (stabilizer = NamedTuple(), conv_layer = (weight = Reactant.ConcretePJRTArray{ComplexF32, 3, 1}(ComplexF32[3.320688f-5 - 2.691408f-5im 3.3316122f-5 - 1.901073f-5im … -1.2041548f-5 + 3.4797645f-6im -4.1531264f-5 + 1.0058881f-5im; 2.993364f-5 - 2.7083404f-5im 3.8286285f-5 - 3.2955213f-5im … 4.1125837f-5 + 9.967282f-6im 3.8724396f-5 + 1.2925464f-5im; … ; -9.818384f-7 - 8.738978f-6im -4.2314827f-5 - 4.314954f-5im … -1.0987625f-5 + 1.151691f-5im 1.3364168f-5 - 1.0240187f-5im; 3.1678871f-6 - 9.1871025f-6im -1.8033074f-5 + 7.887794f-6im … -2.5701725f-5 - 2.7704093f-6im -2.1657368f-7 - 3.4510354f-5im;;; 1.4227432f-5 + 1.6664253f-5im 3.4945468f-5 - 1.6321881f-5im … -4.0708674f-5 + 1.2016893f-5im -3.5454523f-5 + 9.6966405f-6im; -5.1614455f-7 - 2.3091332f-5im 2.955094f-5 + 2.1220068f-5im … 1.3719607f-5 - 1.1843377f-5im -1.040931f-5 - 2.1336316f-5im; … ; -1.1741581f-5 - 1.8613437f-5im 2.4028643f-7 - 2.4951958f-5im … 4.1846324f-5 + 4.185474f-5im -2.3104309f-5 + 3.990302f-5im; -1.587706f-5 - 2.6199441f-5im -2.703997f-5 - 2.656553f-6im … -2.933718f-5 + 2.6372778f-5im 2.1668084f-5 - 2.2028546f-5im;;; -9.4352447f-7 - 2.0519341f-5im -1.5108518f-5 + 3.1951654f-6im … 2.0867424f-6 + 4.0136343f-5im -2.2869284f-5 + 3.8789887f-5im; 2.4293768f-5 + 1.5301224f-5im 1.1784036f-5 - 6.094824f-6im … -9.365053f-6 + 3.48142f-5im 1.6821026f-5 + 6.7775445f-6im; … ; -9.650275f-6 + 1.6641408f-5im 6.5842873f-6 - 1.9559698f-6im … -3.9165396f-5 + 1.5574726f-5im -3.2106112f-5 + 2.3906385f-5im; -2.6122252f-5 + 1.9536628f-5im 3.5357047f-5 - 2.0477133f-5im … -1.1135709f-5 + 1.6967218f-5im 2.723491f-5 - 1.4983924f-5im;;; … ;;; -1.895041f-5 + 2.7948161f-5im -4.0047882f-5 - 4.3113705f-5im … -4.0743176f-5 + 2.7349573f-5im 2.3938823f-5 + 8.195283f-6im; -2.421834f-5 - 2.3102066f-5im -1.9567764f-5 - 5.8059495f-6im … 2.015852f-5 + 2.0639165f-5im -4.2528496f-5 - 1.6505688f-5im; … ; 3.2308868f-5 + 3.362466f-5im -7.231626f-6 + 1.1002607f-5im … 1.349831f-5 - 2.5097697f-6im -3.053834f-5 + 1.6979742f-5im; 3.8466347f-5 - 2.2338678f-5im 2.4698767f-5 - 2.1295924f-5im … 3.19224f-5 + 1.305904f-6im -2.2582977f-5 + 4.083699f-5im;;; -2.3796938f-5 - 3.1952106f-5im 6.971882f-6 - 9.3131775f-6im … 3.499833f-5 - 2.9612127f-5im 2.6093134f-5 + 1.1780188f-5im; 1.5184771f-5 + 8.781691f-6im 2.4954488f-5 + 2.1155454f-5im … 1.6335722f-5 + 3.8694183f-5im 3.9533013f-5 + 3.2428758f-5im; … ; -1.9833915f-5 - 2.596606f-5im 9.671333f-6 - 1.9338977f-5im … 8.892743f-6 - 2.077461f-6im 2.6134498f-5 + 2.7982172f-5im; 3.577503f-5 + 1.39900785f-5im -1.1407385f-5 + 3.3233067f-5im … 2.8213544f-5 - 3.4220924f-5im 4.519838f-6 - 1.6330865f-5im;;; -1.9695388f-5 - 2.8776156f-5im 2.6235692f-5 + 1.1228405f-5im … 1.7756607f-5 - 2.2378432f-5im -7.828715f-6 + 4.061733f-6im; -1.1915519f-5 + 1.2186608f-5im 9.599479f-6 - 3.09732f-5im … 2.5862606f-5 - 8.423839f-6im 4.2102107f-5 + 7.4944833f-6im; … ; 1.4678324f-5 - 3.7138452f-5im 2.099247f-5 - 1.5866632f-5im … 1.317303f-5 + 4.268038f-5im 2.8735862f-5 + 5.181644f-6im; 2.0789787f-6 + 1.6125929f-5im 2.9523924f-5 - 1.2482655f-5im … 4.162097f-5 - 3.8438055f-5im -1.285271f-5 - 3.8899823f-5im]),))), layer_2 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.2967697 0.21315959 … -0.027971778 -0.15027647;;; 0.05395101 -0.045901794 … -0.06615833 0.28460646;;; 0.041536767 0.06946964 … -0.23714226 0.06150375;;; … ;;; 0.27033955 0.17947216 … 0.1495938 -0.18415982;;; -0.23938012 -0.086863056 … -0.28300205 0.022750601;;; -0.20350772 0.0721274 … 0.25064027 -0.15335745]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.13840926, -0.043580726, -0.13372421, -0.057493992, -0.08832462, -0.08994108, 0.102737114, 0.12411836, -0.041465502, 0.03452059, 0.13750765, -0.12921545, 0.00043173126, -0.1356305, 0.03930459, 0.058199823])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.41243818 -0.27176258 … -0.13378368 0.27950886;;; -0.17433196 0.41071448 … -0.19843361 -0.18703745;;; -0.15546352 -0.31021744 … -0.041075774 -0.07649852;;; … ;;; -0.40914503 -0.26189262 … -0.3837539 0.09937071;;; 0.39429927 -0.43250394 … -0.19842757 -0.057192866;;; 0.0026223552 0.29696578 … -0.1802853 0.4227025]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.20709607, -0.17506179, 0.16543049, -0.04493782, 0.13480577, 0.16898876, 0.05510965, -0.24280584, -0.21449548, 0.14533281  …  -0.24144039, -0.24749786, -0.16194645, 0.15323403, 0.1168471, 0.1013788, -0.16134718, -0.015673041, 0.22792378, 0.15894508])))), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[0.17156534 0.39209402 … 0.35295412 -0.20616591]),)), layer_3 = (layer_1 = (layer_1 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[-0.099980004 -0.1511721 … -0.2171974 -0.2785256;;; -0.08553792 -0.27040216 … -0.15764013 -0.03901909;;; 0.025536008 -0.2721112 … 0.18523 -0.070762545;;; … ;;; -0.24349068 -0.081511796 … 0.075291865 -0.20901752;;; -0.11392124 -0.16959076 … -0.24698758 0.12198794;;; -0.11892808 0.21765989 … 0.061623614 -0.26712137]),), layer_2 = (stabilizer = NamedTuple(), conv_layer = (weight = Reactant.ConcretePJRTArray{ComplexF32, 3, 1}(ComplexF32[2.4890343f-5 + 3.060759f-5im 4.2196003f-5 - 4.2415206f-5im … 1.849608f-5 + 1.03488155f-5im 3.5579993f-5 - 9.686017f-6im; 8.171241f-6 - 6.4604706f-6im -1.3856769f-5 - 1.7509232f-5im … -2.5929834f-5 + 2.1883861f-5im -4.3151987f-5 - 6.11243f-6im; … ; -1.3457918f-5 - 4.247925f-5im -1.9113868f-5 + 1.1096603f-5im … -1.6938176f-5 + 1.251888f-6im -4.217157f-5 - 3.464865f-6im; -6.925187f-6 - 2.1738457f-5im -2.333148f-5 - 1.9236111f-5im … -2.6807686f-5 + 2.6244625f-5im 1.4376783f-5 + 8.00999f-6im;;; 2.1631438f-5 - 7.3851135f-7im 1.9842568f-5 - 2.5644962f-5im … 3.6913098f-5 - 1.9550436f-5im 2.1248066f-5 - 2.1583874f-5im; 3.7435337f-5 + 4.1627776f-5im -2.8709648f-5 + 8.509707f-6im … 3.279811f-5 + 4.2712167f-5im 1.4821444f-5 + 8.5797546f-7im; … ; -3.6292433f-5 - 1.2692488f-5im 1.7944618f-5 + 2.640748f-6im … -3.9482173f-5 + 2.1016907f-5im 1.4862537f-5 + 2.9588367f-5im; 3.3438533f-5 - 5.9408944f-7im -3.5834055f-5 + 2.799107f-5im … -1.0153259f-5 - 2.0698995f-5im 2.84444f-5 + 2.7954771f-5im;;; -1.8357134f-5 + 1.3562971f-5im 3.5554687f-5 - 3.471084f-5im … 2.0169942f-5 + 3.2971773f-5im 1.1077284f-5 - 3.7318317f-5im; -3.8143804f-5 - 2.1569453f-5im 9.112419f-6 + 9.709415f-6im … 2.6793825f-5 + 2.1868102f-6im 3.3748816f-5 - 3.382887f-5im; … ; 1.701966f-5 + 1.7566437f-5im 9.2532755f-6 + 2.557015f-5im … 3.551571f-5 + 4.2133353f-5im -3.0760835f-5 + 4.496475f-6im; -2.8680472f-5 - 1.4083453f-5im 2.0911864f-5 - 2.4991198f-6im … -8.7563885f-6 + 2.2621507f-5im 3.579659f-5 + 7.085316f-6im;;; … ;;; 3.157311f-5 + 2.3380604f-5im 8.788451f-6 - 2.6241409f-5im … 3.6128156f-5 + 1.5458407f-5im 1.3017063f-5 - 2.550496f-5im; -2.7885326f-5 - 9.636955f-6im -3.356879f-7 - 1.3361647f-5im … -3.7343325f-5 + 1.2950251f-5im -2.62496f-5 - 2.6640317f-5im; … ; 2.0768604f-5 + 4.1121464f-5im -3.4197135f-6 + 3.3243377f-6im … -3.5728575f-5 - 3.245018f-5im 2.1117094f-5 - 5.6108092f-6im; 4.203543f-5 + 3.3501965f-5im -1.8896219f-5 + 2.7186156f-6im … 1.6233831f-5 + 4.2473628f-5im 4.2673528f-5 - 9.712626f-6im;;; 3.3040946f-5 - 3.215921f-5im -2.6008186f-6 - 2.234051f-5im … -2.2208169f-5 - 1.9098119f-5im -5.848338f-7 + 3.065188f-5im; 1.35840955f-5 + 1.2865047f-5im -3.6995676f-5 + 1.9345747f-5im … -2.7934362f-5 + 2.2245273f-5im -8.188589f-6 + 2.9110547f-6im; … ; -1.7973274f-6 - 1.1679441f-5im -1.5390386f-5 - 1.7877991f-6im … 1.0055553f-5 + 1.0430995f-5im -6.389883f-6 + 1.9077848f-5im; 1.8988565f-5 - 1.6289336f-5im -8.326312f-6 - 1.4928092f-5im … -3.3451102f-5 + 3.0287803f-5im 3.6436293f-5 - 3.3666904f-6im;;; 3.427505f-5 - 4.0621515f-5im -1.8297515f-5 - 2.7560227f-5im … 1.7043676f-5 + 1.9198955f-5im -1.838647f-5 + 3.9876242f-5im; -1.532855f-6 - 2.2762319f-5im -2.9283168f-5 - 2.4593755f-6im … -3.697775f-5 + 1.2781284f-5im -2.021161f-5 + 1.666382f-5im; … ; 9.167999f-6 + 2.2956316f-5im -7.4220075f-6 - 1.0692232f-5im … 2.9028894f-5 - 6.4983165f-6im -2.592525f-6 - 3.9925777f-5im; 7.376213f-7 - 9.381085f-6im -4.6776725f-7 - 1.8667473f-6im … 1.2048097f-5 + 9.135247f-8im 1.7390787f-5 + 2.150352f-5im]),))), layer_2 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.24036673 -0.09418724 … 0.08875443 -0.18354493;;; 0.12637334 -0.07038915 … -0.25268418 -0.23528224;;; 0.17046277 0.06877934 … 0.17419876 0.018313814;;; … ;;; -0.17990488 -0.16397865 … -0.12031239 -0.063111946;;; -0.23053378 0.2283176 … 0.22029452 -0.15125945;;; 0.07407476 -0.26913297 … 0.30401188 -0.1316558]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.01416446, 0.07103714, -0.027625658, 0.12453618, 0.036164567, 0.043714352, -0.0022914398, 0.009199455, -0.09920422, -0.11110828, 0.0059547173, 0.086248785, 0.029882368, -0.07345479, -0.008516593, -0.086618684])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.4081269 -0.28770843 … -0.16171362 0.32301912;;; 0.11923091 -0.1254616 … -0.22481652 0.106283955;;; 0.3932718 -0.4118994 … -0.11744577 0.43199033;;; … ;;; -0.1402865 -0.3627588 … 0.35750782 0.18803054;;; -0.26544097 -0.08218907 … -0.4210784 0.1144229;;; 0.29186878 -0.046700295 … -0.33399087 -0.0045689647]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.20664641, -0.21819612, -0.10905135, 0.18002596, -0.1937877, 0.06099415, -0.24178386, -0.10263878, 0.22190586, -0.15833327  …  -0.0077661276, -0.06767371, 0.14725727, 0.06547797, -0.17854607, -0.18809083, -0.14201307, 0.12495163, -0.2389201, 0.06764069])))), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.06781294 -0.33897185 … -0.0947394 -0.195852]),)), layer_4 = (layer_1 = (layer_1 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[-0.22399768 -0.24105914 … -0.18540707 0.07969134;;; -0.06578056 -0.28702587 … 0.011761692 -0.28466558;;; -0.17130633 0.052957363 … -0.16553758 0.27361327;;; … ;;; 0.19806853 -0.03431585 … -0.01994417 0.03022275;;; 0.103546955 -0.20705964 … -0.19690779 -0.28470525;;; 0.033376627 -0.14656085 … -0.04346522 -0.07507235]),), layer_2 = (stabilizer = NamedTuple(), conv_layer = (weight = Reactant.ConcretePJRTArray{ComplexF32, 3, 1}(ComplexF32[-1.3146951f-5 + 3.1453834f-5im 4.2270953f-5 + 1.6489172f-5im … -4.053422f-5 - 1.5480467f-5im -1.5799738f-5 - 2.1387683f-5im; 1.7001253f-6 - 2.4391058f-5im -2.9107976f-5 - 1.3401715f-5im … 1.5794018f-5 + 3.5809484f-5im -5.6199106f-6 + 2.5740242f-6im; … ; -2.8081053f-5 - 8.436887f-6im 4.114185f-5 + 4.2804008f-5im … -2.8196611f-5 + 1.0401963f-5im -3.78013f-5 - 2.8374121f-5im; 2.613907f-7 + 3.920302f-5im -5.6575504f-6 - 1.5253537f-5im … 4.0852505f-5 - 1.5391086f-5im -1.8069391f-5 - 1.6175443f-5im;;; 9.470086f-6 - 3.2574033f-5im -1.6245876f-5 + 3.4738674f-5im … 6.6915427f-6 + 2.6040805f-6im 3.817405f-5 - 9.236709f-6im; -8.084508f-7 - 5.943467f-7im 3.2576045f-5 + 4.2085572f-5im … 1.0860088f-5 - 3.2716234f-5im -3.7560167f-5 - 1.4332593f-5im; … ; -1.1346516f-5 + 8.902353f-6im -2.366279f-6 - 4.2313863f-5im … -2.2740262f-5 - 6.963239f-6im -4.2839663f-5 - 2.3064524f-5im; 2.1365082f-5 + 7.5055395f-6im 1.9961626f-5 + 3.5199253f-5im … -4.1636117f-6 - 2.0600264f-5im 6.1546126f-7 - 2.9851735f-5im;;; 1.1328499f-5 - 6.736797f-6im 3.1192896f-5 + 1.7012648f-5im … -2.0784117f-5 + 3.6061898f-5im -4.5545917f-6 + 3.3430075f-5im; -4.4017526f-7 - 3.810913f-5im -3.846049f-6 + 1.0726378f-5im … 2.7482594f-5 - 3.007478f-5im -3.8048194f-5 - 3.1966058f-5im; … ; -3.3872802f-5 - 2.7303086f-5im 4.5876577f-6 - 3.889108f-5im … 2.9949046f-5 - 4.203555f-5im -2.980255f-5 - 5.286106f-6im; 5.5508663f-6 + 2.7959048f-5im -2.0926367f-5 - 1.8094415f-5im … 1.4158501f-5 + 4.1195493f-5im 3.126592f-5 - 1.8756778f-5im;;; … ;;; 4.0941464f-5 + 2.2402732f-5im -2.5821046f-5 + 2.6828871f-5im … 1.450133f-5 - 9.293987f-6im -2.5464393f-5 + 3.3857094f-5im; -2.2972681f-5 - 2.8446771f-5im -2.6462201f-5 - 8.282813f-6im … 2.6455466f-5 - 1.6212738f-5im 7.654021f-6 - 3.4497425f-5im; … ; 6.60782f-6 + 7.387614f-6im 3.864375f-5 + 2.3937557f-5im … -1.17940845f-5 + 2.9022056f-5im -1.5526406f-5 + 4.9596633f-7im; 1.20892155f-5 + 3.2346703f-5im 1.5512227f-5 - 2.0183514f-5im … -3.9454295f-5 - 3.1235657f-5im 1.3326934f-6 - 4.6205696f-6im;;; -4.0417362f-5 + 1.2019275f-5im 1.9824047f-5 - 2.283643f-5im … 2.9201787f-5 + 1.410945f-5im -4.15691f-5 + 1.7273545f-5im; -1.3465856f-5 + 3.441072f-5im 3.990796f-5 - 2.7051048f-5im … -2.595504f-6 + 1.0512376f-6im 2.8116707f-5 + 3.0207575f-5im; … ; 1.394574f-5 + 2.0442327f-5im -1.7159307f-5 - 7.088429f-6im … -2.4329747f-5 + 2.6850867f-6im 2.9295728f-5 - 2.1661845f-6im; -4.4450724f-7 - 9.734626f-6im 3.054715f-5 - 3.382123f-5im … 1.1960691f-5 + 1.9841302f-5im -2.2032542f-5 - 1.3548066f-5im;;; 4.841326f-6 - 1.0931216f-5im -2.1473541f-5 + 1.7747836f-5im … -2.7595695f-5 + 3.8716707f-6im -1.08471595f-5 - 6.289949f-6im; 7.171529f-6 - 4.26933f-5im 1.1082954f-5 - 1.6880862f-5im … 1.3173159f-5 + 1.4502626f-5im 3.961994f-6 - 2.814184f-5im; … ; -1.6814756f-5 + 1.0632345f-5im 4.1924726f-5 - 2.2626622f-5im … -3.9841187f-5 + 2.7964887f-5im 3.6141344f-5 - 2.2160002f-5im; -3.2915236f-6 + 4.1316685f-5im 1.754842f-5 + 5.575006f-6im … -9.950298f-7 - 3.405648f-5im -1.2833843f-5 + 1.6619131f-5im]),))), layer_2 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.21606316 0.057532158 … -0.11897338 0.25587374;;; 0.29372564 0.20652673 … 0.08797008 0.02136706;;; -0.21370225 0.014296598 … 0.261747 0.22132437;;; … ;;; -0.23838729 -0.044166755 … -0.02319992 0.0047877734;;; 0.11229592 -0.16244175 … 0.16002214 0.22172113;;; -0.0860694 -0.011419283 … -0.031361155 0.14178921]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.04685756, 0.0501019, -0.03249069, 0.032011207, 0.09470077, 0.043359183, 0.15914878, -0.0747793, -0.043182693, -0.093994826, 0.14594384, 0.16805413, 0.16215456, -0.13289523, -0.14097096, -0.052319203])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.12683642 -0.15595111 … 0.36200577 -0.36754274;;; -0.042865306 -0.19311689 … 0.42619118 0.32312742;;; -0.2961592 -0.39934593 … 0.19284305 0.031251773;;; … ;;; -0.07280956 -0.029629797 … 0.4018898 0.39702109;;; 0.10014128 0.32800496 … -0.3839156 0.11396426;;; 0.22733 -0.26496118 … 0.30050796 0.17890728]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.19776204, -0.13077027, 0.15385252, -0.17431486, 0.06952703, 0.04826057, 0.23103768, 0.053513944, -0.19146734, -0.096319556  …  -0.24891093, 0.10891962, -0.13209787, 0.23111168, -0.20381984, -0.22891608, -0.1493631, -0.042974353, -0.23320675, 0.1276528])))), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[0.3319753 0.048109315 … -0.24032313 0.2667253]),))), projection = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.24115448 -0.0447897 … 0.21376206 -0.13830622;;; -0.10192259 0.2891188 … 0.044972423 -0.21073562]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.015915956, 0.1104164])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 3, 1}(Float32[0.966964 1.1073095;;;]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.291198])))), (positional_embedding = NamedTuple(), lifting = (layer_1 = NamedTuple(), layer_2 = NamedTuple()), fno_blocks = (layer_1 = (layer_1 = (layer_1 = (layer_1 = NamedTuple(), layer_2 = (stabilizer = NamedTuple(), conv_layer = NamedTuple())), layer_2 = (layer_1 = NamedTuple(), layer_2 = NamedTuple())), layer_2 = NamedTuple()), layer_2 = (layer_1 = (layer_1 = (layer_1 = NamedTuple(), layer_2 = (stabilizer = NamedTuple(), conv_layer = NamedTuple())), layer_2 = (layer_1 = NamedTuple(), layer_2 = NamedTuple())), layer_2 = NamedTuple()), layer_3 = (layer_1 = (layer_1 = (layer_1 = NamedTuple(), layer_2 = (stabilizer = NamedTuple(), conv_layer = NamedTuple())), layer_2 = (layer_1 = NamedTuple(), layer_2 = NamedTuple())), layer_2 = NamedTuple()), layer_4 = (layer_1 = (layer_1 = (layer_1 = NamedTuple(), layer_2 = (stabilizer = NamedTuple(), conv_layer = NamedTuple())), layer_2 = (layer_1 = NamedTuple(), layer_2 = NamedTuple())), layer_2 = NamedTuple())), projection = (layer_1 = NamedTuple(), layer_2 = NamedTuple())))</code></pre><h2 id="Training"><a class="docs-heading-anchor" href="#Training">Training</a><a id="Training-1"></a><a class="docs-heading-anchor-permalink" href="#Training" title="Permalink"></a></h2><pre><code class="language-julia hljs">dataloader = DataLoader((x_data, y_data); batchsize=128, shuffle=true) |&gt; xdev;
+
+function train_model!(model, ps, st, dataloader; epochs=1000)
+    train_state = Training.TrainState(model, ps, st, Adam(0.0001f0))
+
+    for epoch in 1:epochs
+        loss = -Inf
+        for data in dataloader
+            (_, loss, _, train_state) = Training.single_train_step!(
+                AutoEnzyme(), MAELoss(), data, train_state; return_gradients=Val(false)
+            )
+        end
+
+        if epoch % 100 == 1 || epoch == epochs
+            @printf(&quot;Epoch %d: loss = %.6e\n&quot;, epoch, loss)
+        end
+    end
+
+    return train_state.parameters, train_state.states
+end
+
+ps_trained, st_trained = train_model!(fno, ps, st, dataloader; epochs=2)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Epoch 1: loss = 4.750733e-01
+Epoch 2: loss = 4.378653e-01</code></pre><h2 id="Plotting"><a class="docs-heading-anchor" href="#Plotting">Plotting</a><a id="Plotting-1"></a><a class="docs-heading-anchor-permalink" href="#Plotting" title="Permalink"></a></h2><pre><code class="language-julia hljs">using CairoMakie, AlgebraOfGraphics
+const AoG = AlgebraOfGraphics
+AoG.set_aog_theme!()
+
+x_data_dev = x_data |&gt; xdev;
+y_data_dev = y_data |&gt; xdev;
+
+grid = range(0, 1; length=grid_size)
+pred = first(
+    Reactant.with_config(;
+        convolution_precision=PrecisionConfig.HIGH,
+        dot_general_precision=PrecisionConfig.HIGH,
+    ) do
+        @jit(fno(x_data_dev, ps_trained, st_trained))
+    end
+) |&gt; cdev
+
+data_sequence, sequence, repeated_grid, label = Float32[], Int[], Float32[], String[]
+for i in 1:16
+    append!(repeated_grid, repeat(grid, 2))
+    append!(sequence, repeat([i], grid_size * 2))
+    append!(label, repeat([&quot;Ground Truth&quot;], grid_size))
+    append!(label, repeat([&quot;Predictions&quot;], grid_size))
+    append!(data_sequence, vec(y_data[:, 1, i]))
+    append!(data_sequence, vec(pred[:, 1, i]))
+end
+plot_data = (; data_sequence, sequence, repeated_grid, label)
+
+draw(
+    AoG.data(plot_data) *
+    mapping(
+        :repeated_grid =&gt; L&quot;x&quot;,
+        :data_sequence =&gt; L&quot;u(x)&quot;;
+        color=:label =&gt; &quot;&quot;,
+        layout=:sequence =&gt; nonnumeric,
+        linestyle=:label =&gt; &quot;&quot;,
+    ) *
+    visual(Lines; linewidth=4),
+    scales(; Color=(; palette=:tab10), LineStyle = (; palette = [:solid, :dash]));
+    figure=(;
+        size=(1024, 1024),
+        title=&quot;Using FNO to solve the Burgers equation&quot;,
+        titlesize=25,
+    ),
+    axis=(; xlabelsize=25, ylabelsize=25),
+    legend=(; label=L&quot;u(x)&quot;, position=:bottom, labelsize=20),
+)</code></pre><img src="11ba2994.png" alt="Example block output" width="1024" height="1024"/></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../burgers_deeponet/">« DeepONet</a><a class="docs-footer-nextpage" href="../poisson_equation/">Solving Poisson Equation »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 09:11">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

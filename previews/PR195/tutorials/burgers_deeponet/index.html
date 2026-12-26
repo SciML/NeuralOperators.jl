@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>DeepONet · NeuralOperators.jl</title><meta name="title" content="DeepONet · NeuralOperators.jl"/><meta property="og:title" content="DeepONet · NeuralOperators.jl"/><meta property="twitter:title" content="DeepONet · NeuralOperators.jl"/><meta name="description" content="Documentation for NeuralOperators.jl."/><meta property="og:description" content="Documentation for NeuralOperators.jl."/><meta property="twitter:description" content="Documentation for NeuralOperators.jl."/><meta property="og:url" content="https://docs.sciml.ai/NeuralOperators/stable/tutorials/burgers_deeponet/"/><meta property="twitter:url" content="https://docs.sciml.ai/NeuralOperators/stable/tutorials/burgers_deeponet/"/><link rel="canonical" href="https://docs.sciml.ai/NeuralOperators/stable/tutorials/burgers_deeponet/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="NeuralOperators.jl logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">NeuralOperators.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">NeuralOperators.jl</a></li><li><span class="tocitem">Pre-built Models</span><ul><li><a class="tocitem" href="../../models/fno/">FNO</a></li><li><a class="tocitem" href="../../models/afno/">AFNO</a></li><li><a class="tocitem" href="../../models/deeponet/">DeepONet</a></li><li><a class="tocitem" href="../../models/nomad/">NOMAD</a></li><li><a class="tocitem" href="../../models/norm/">NORM</a></li></ul></li><li><span class="tocitem">Tutorials</span><ul><li><input class="collapse-toggle" id="menuitem-3-1" type="checkbox" checked/><label class="tocitem" for="menuitem-3-1"><span class="docs-label">Solving Burgers Equation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li class="is-active"><a class="tocitem" href>DeepONet</a><ul class="internal"><li><a class="tocitem" href="#Data-Loading"><span>Data Loading</span></a></li><li><a class="tocitem" href="#Model"><span>Model</span></a></li><li><a class="tocitem" href="#Training"><span>Training</span></a></li><li><a class="tocitem" href="#Plotting"><span>Plotting</span></a></li></ul></li><li><a class="tocitem" href="../burgers_fno/">FNO</a></li></ul></li><li><a class="tocitem" href="../poisson_equation/">Solving Poisson Equation</a></li><li><a class="tocitem" href="../double_pendulum/">Double Pendulum</a></li></ul></li><li><a class="tocitem" href="../../api/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li><a class="is-disabled">Solving Burgers Equation</a></li><li class="is-active"><a href>DeepONet</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>DeepONet</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/NeuralOperators.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/NeuralOperators.jl/blob/main/docs/src/tutorials/burgers_deeponet.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Burgers-Equation-using-DeepONet"><a class="docs-heading-anchor" href="#Burgers-Equation-using-DeepONet">Burgers Equation using DeepONet</a><a id="Burgers-Equation-using-DeepONet-1"></a><a class="docs-heading-anchor-permalink" href="#Burgers-Equation-using-DeepONet" title="Permalink"></a></h1><h2 id="Data-Loading"><a class="docs-heading-anchor" href="#Data-Loading">Data Loading</a><a id="Data-Loading-1"></a><a class="docs-heading-anchor-permalink" href="#Data-Loading" title="Permalink"></a></h2><pre><code class="language-julia hljs">using MAT, MLUtils, Printf, DataDeps
+
+register(
+    DataDep(
+        &quot;BurgersR10&quot;,
+        &quot;&quot;&quot;
+        Burgers&#39; equation dataset from
+        [fourier_neural_operator](https://github.com/zongyi-li/fourier_neural_operator),
+        mirrored at [kks32/sciml-dataset](https://huggingface.co/datasets/kks32/sciml-dataset).
+
+        mapping between initial conditions to the solutions at the last point of time \
+        evolution in some function space.
+
+        u(x,0) -&gt; u(x, time_end):
+
+          * `a`: initial conditions u(x,0)
+          * `u`: solutions u(x,t_end)
+        &quot;&quot;&quot;,
+        &quot;https://huggingface.co/datasets/kks32/sciml-dataset/resolve/982685ff70965591682682dddd284d35e670ac7f/fno/burgers_data_R10.mat&quot;,
+        &quot;d1a0456776255a4bd841dbc18951d3f468266d945d96e24ae531a12f18bb5a1a&quot;,
+    ),
+)
+
+filepath = joinpath(datadep&quot;BurgersR10&quot;, &quot;burgers_data_R10.mat&quot;)
+
+const N = 2048
+const Δsamples = 2^3
+const grid_size = div(2^13, Δsamples)
+const T = Float32
+
+file = matopen(filepath)
+x_data = reshape(T.(collect(read(file, &quot;a&quot;)[1:N, 1:Δsamples:end])), N, :)
+y_data = reshape(T.(collect(read(file, &quot;u&quot;)[1:N, 1:Δsamples:end])), N, :)
+close(file)
+
+x_data = permutedims(x_data, (2, 1))
+y_data = permutedims(y_data, (2, 1))
+grid = reshape(collect(T, range(0, 1; length=grid_size)), 1, :)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">1×1024 Matrix{Float32}:
+ 0.0  0.000977517  0.00195503  …  0.997067  0.998045  0.999022  1.0</code></pre><h2 id="Model"><a class="docs-heading-anchor" href="#Model">Model</a><a id="Model-1"></a><a class="docs-heading-anchor-permalink" href="#Model" title="Permalink"></a></h2><pre><code class="language-julia hljs">using Lux, NeuralOperators, Optimisers, Random, Reactant
+
+const cdev = cpu_device()
+const xdev = reactant_device(; force=true)
+
+deeponet = DeepONet(;
+    branch=(size(x_data, 1), ntuple(Returns(32), 5)...),
+    trunk=(size(grid, 1), ntuple(Returns(32), 5)...),
+    branch_activation=gelu,
+    trunk_activation=gelu
+)
+ps, st = Lux.setup(Random.default_rng(), deeponet) |&gt; xdev;</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">((layer_1 = (branch = (layer_1 = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[0.003337403 0.026854616 … -0.014418167 -0.051498316; 0.044475578 0.007599524 … 0.0046430766 0.042520765; … ; -0.010226757 0.038944043 … -0.012941627 0.03036937; 0.030864766 0.043195944 … 0.029067231 0.03821315]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.0059210733, 0.013900887, -0.026462693, -0.016107012, -4.531443f-5, -0.01708927, 0.017635431, 0.030390672, -0.0126849115, 0.0030528381  …  -0.017370727, -0.020072956, -0.010657065, 0.0023635477, -0.029851146, -0.027907897, -0.023508128, -0.00034036487, -0.027404182, 0.0052357204])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.2762792 0.29757455 … -0.21702434 0.20716807; 0.033750787 -0.087565325 … 0.020550659 0.10867013; … ; -0.27525952 -0.18484709 … -0.038549293 0.28798234; -0.24435796 -0.16128738 … -0.22941169 -0.2839877]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.1739772, -0.14969905, 0.07120417, 0.138357, -0.09201184, 0.042605575, 0.094744384, 0.036490973, -0.09467366, 0.009670004  …  0.022477252, 0.16286168, 0.15773538, 0.07425592, -0.15853214, -0.080685444, -0.05405426, 0.1568986, -0.11689302, 0.159683])), layer_3 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[0.22179607 -0.22976093 … -0.1632464 0.092786066; -0.10169011 0.19702926 … -0.16640103 -0.25762376; … ; -0.13081227 0.29729658 … 0.18868092 -0.21336319; -0.23714824 -0.2733939 … -0.063417055 -0.27979708]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.14739549, -0.043270294, 0.0384241, -0.09535099, -0.031523354, 0.0032399967, 0.02262584, -0.08980033, 0.08761597, -0.022081513  …  0.012546927, -0.08352032, -0.09959047, -0.027253605, -0.0056682453, 0.14468543, 0.1480271, -0.06323972, -0.03348839, -0.11338579])), layer_4 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.28871042 -0.06379184 … -0.020176604 -0.002423908; -0.24328284 -0.2565948 … -0.11533796 0.01031026; … ; -0.09975761 0.26944655 … -0.19102153 0.19280747; -0.03638315 0.04835366 … 0.23860139 0.019401995]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[0.102591604, 0.17491783, -0.06463738, -0.10969805, -0.13990964, 0.087663904, 0.06993631, -0.05933406, 0.07645424, 0.13197449  …  -0.15824391, 0.08145279, -0.0839651, 0.027091151, -0.10137346, 0.10192878, 0.024744015, -0.019474288, 0.07443359, -0.103002876])), layer_5 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.037074536 0.13643984 … 0.05108698 0.005458392; 0.103448406 -0.2633902 … 0.12849548 0.22078584; … ; 0.24517968 -0.02009134 … -0.24603789 0.22201477; -0.27636725 -0.056286514 … -0.13838585 -0.2122727]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.014674184, 0.1319441, 0.15431921, -0.07796981, 0.14635813, 0.030540977, -0.12810725, 0.16960813, 0.035718106, -0.12078844  …  0.17153741, -0.090999134, -0.04290212, -0.1376834, -0.15800123, 0.085499875, 0.024681553, -0.10165704, -0.10978683, -0.11992342]))), layer_2 = NamedTuple()), trunk = (layer_1 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-1.7238961; -0.6374342; … ; 0.2438234; -1.5938079;;]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.5552466, 0.5537447, -0.015204668, 0.64116895, -0.36917412, 0.59153545, 0.4781618, 0.2980982, 0.19178033, -0.2642566  …  0.43322146, 0.66351783, 0.68057597, -0.5314486, 0.5108906, 0.04047942, -0.25957668, 0.30428112, 0.41026616, -0.24176383])), layer_2 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[0.008401078 -0.08086837 … -0.29964882 -0.077076614; 0.117715545 0.08870242 … 0.072852224 -0.1804514; … ; -0.1523223 0.0031267202 … 0.22312956 0.29469433; 0.17536713 0.2448053 … 0.25102568 0.10450702]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.13088652, -0.005557336, 0.15513022, -0.12233829, 0.0015798114, 0.02267473, -0.038626682, -0.01596392, -0.17092821, 0.0071059586  …  0.13290338, 0.013097934, 0.119498074, -0.13332666, -0.00013550212, -0.14248039, 0.118253686, 0.1101871, -0.048692927, 0.03869051])), layer_3 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.22644459 0.25527164 … -0.27045563 0.24373606; -0.27383184 0.23642686 … -0.23930651 -0.0732446; … ; -0.20520192 0.1556096 … 0.1573816 -0.25982302; -0.13516635 0.1311867 … -0.2041436 -0.054266553]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.13311064, 0.12220757, -0.1606051, 0.13214302, -0.17441131, -0.15265712, 0.16083278, -0.16060373, 0.14831908, 0.14711425  …  0.11228397, 0.14975351, 0.07162138, 0.049205076, 0.1486347, -0.15516959, -0.17268999, -0.17448182, 0.17385282, 0.010322332])), layer_4 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.24900718 -0.24447775 … -0.1645446 -0.119581185; 0.029984767 -0.19619636 … 0.22356391 0.21061052; … ; 0.21115343 0.0005760103 … -0.18392731 0.037187506; -0.16851015 -0.06867324 … -0.2053519 0.27252197]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.020454602, -0.024076218, -0.008597641, 0.13024816, 0.072984114, 0.088693514, -0.08232481, -0.123474315, -0.07071516, -0.12826858  …  -0.1581786, -0.13400902, 0.06909618, 0.048191655, -0.053963687, -0.036538135, -0.14002492, -0.14606376, -0.057958808, 0.016839605])), layer_5 = (weight = Reactant.ConcretePJRTArray{Float32, 2, 1}(Float32[-0.27153918 0.25428897 … 0.010187218 0.26822868; 0.074249454 -0.11922304 … -0.0764833 -0.18275642; … ; 0.22477405 0.008561679 … -0.2361066 0.103147715; -0.03552459 -0.13651781 … 0.12552135 -0.189918]), bias = Reactant.ConcretePJRTArray{Float32, 1, 1}(Float32[-0.07313981, -0.032491278, 0.045298252, -0.046248347, 0.1405786, -0.08447956, -0.011331412, -0.16223554, 0.06918909, 0.015182074  …  -0.15990491, 0.1263291, 0.12750779, -0.11329387, 0.16814217, 0.03034295, 0.05313078, -0.16102979, 0.17338766, 0.0807329])))), layer_2 = NamedTuple()), (layer_1 = (branch = (layer_1 = (layer_1 = NamedTuple(), layer_2 = NamedTuple(), layer_3 = NamedTuple(), layer_4 = NamedTuple(), layer_5 = NamedTuple()), layer_2 = NamedTuple()), trunk = (layer_1 = NamedTuple(), layer_2 = NamedTuple(), layer_3 = NamedTuple(), layer_4 = NamedTuple(), layer_5 = NamedTuple())), layer_2 = NamedTuple()))</code></pre><h2 id="Training"><a class="docs-heading-anchor" href="#Training">Training</a><a id="Training-1"></a><a class="docs-heading-anchor-permalink" href="#Training" title="Permalink"></a></h2><pre><code class="language-julia hljs">x_data_dev = x_data |&gt; xdev;
+y_data_dev = y_data |&gt; xdev;
+grid_dev = grid |&gt; xdev;
+
+function train_model!(model, ps, st, data; epochs=5000)
+    train_state = Training.TrainState(model, ps, st, Adam(0.0001f0))
+
+    for epoch in 1:epochs
+        (_, loss, _, train_state) = Training.single_train_step!(
+            AutoEnzyme(), MAELoss(), data, train_state; return_gradients=Val(false)
+        )
+
+        if epoch % 100 == 1 || epoch == epochs
+            @printf(&quot;Epoch %d: loss = %.6e\n&quot;, epoch, loss)
+        end
+    end
+
+    return train_state.parameters, train_state.states
+end
+
+(ps_trained, st_trained) = train_model!(
+    deeponet, ps, st, ((x_data_dev, grid_dev), y_data_dev); epochs=2
+)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr33"><span class="sgr1">┌ Warning: </span></span>pointer.jl:178:0: in function preprocess_julia_fill__179595 void (ptr addrspace(10)): Enzyme: Cannot deduce type of store   store float 0.000000e+00, ptr %gep, align 1, !dbg !371, !tbaa !374, !alias.scope !253, !noalias !375, assumed {[-1]:Float@float}
+<span class="sgr33"><span class="sgr1">└ </span></span><span class="sgr90">@ LLVM ~/.julia/packages/LLVM/MFBoM/src/core/context.jl:259</span>
+<span class="sgr33"><span class="sgr1">┌ Warning: </span></span>pointer.jl:178:0: in function preprocess_julia_fill__194684 void (ptr addrspace(10)): Enzyme: Cannot deduce type of store   store float 0.000000e+00, ptr %gep, align 1, !dbg !371, !tbaa !374, !alias.scope !253, !noalias !375, assumed {[-1]:Float@float}
+<span class="sgr33"><span class="sgr1">└ </span></span><span class="sgr90">@ LLVM ~/.julia/packages/LLVM/MFBoM/src/core/context.jl:259</span>
+Epoch 1: loss = 3.913126e-01
+Epoch 2: loss = 3.903249e-01</code></pre><h2 id="Plotting"><a class="docs-heading-anchor" href="#Plotting">Plotting</a><a id="Plotting-1"></a><a class="docs-heading-anchor-permalink" href="#Plotting" title="Permalink"></a></h2><pre><code class="language-julia hljs">using CairoMakie, AlgebraOfGraphics
+const AoG = AlgebraOfGraphics
+AoG.set_aog_theme!()
+
+pred = first(
+    Reactant.with_config(;
+        convolution_precision=PrecisionConfig.HIGH,
+        dot_general_precision=PrecisionConfig.HIGH,
+    ) do
+        @jit(deeponet((x_data_dev, grid_dev), ps_trained, st_trained))
+    end
+) |&gt; cdev
+
+data_sequence, sequence, repeated_grid, label = Float32[], Int[], Float32[], String[]
+for i in 1:16
+    append!(repeated_grid, vcat(vec(grid), vec(grid)))
+    append!(sequence, repeat([i], grid_size * 2))
+    append!(label, repeat([&quot;Ground Truth&quot;], grid_size))
+    append!(label, repeat([&quot;Predictions&quot;], grid_size))
+    append!(data_sequence, vec(y_data[:, i]))
+    append!(data_sequence, vec(pred[:, i]))
+end
+plot_data = (; data_sequence, sequence, repeated_grid, label)
+
+draw(
+    AoG.data(plot_data) *
+    mapping(
+        :repeated_grid =&gt; L&quot;x&quot;,
+        :data_sequence =&gt; L&quot;u(x)&quot;;
+        color=:label =&gt; &quot;&quot;,
+        layout=:sequence =&gt; nonnumeric,
+        linestyle=:label =&gt; &quot;&quot;,
+    ) *
+    visual(Lines; linewidth=4),
+    scales(; Color=(; palette=:tab10), LineStyle = (; palette = [:solid, :dash]));
+    figure=(;
+        size=(1024, 1024),
+        title=&quot;Using DeepONet to solve the Burgers equation&quot;,
+        titlesize=25,
+    ),
+    axis=(; xlabelsize=25, ylabelsize=25),
+    legend=(; label=L&quot;u(x)&quot;, position=:bottom, labelsize=20),
+)</code></pre><img src="e46f1dfc.png" alt="Example block output" width="1024" height="1024"/></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../models/norm/">« NORM</a><a class="docs-footer-nextpage" href="../burgers_fno/">FNO »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 09:11">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
