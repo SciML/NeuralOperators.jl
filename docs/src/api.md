@@ -1,7 +1,7 @@
 # Public API
 
 The exported API consists of ready-to-use operator-learning models, reusable Lux layers,
-and the Fourier transform used by spectral layers.
+and the transforms used by spectral layers.
 
 
 ## Pre-Built Architectures
@@ -11,6 +11,8 @@ NOMAD
 DeepONet
 FourierNeuralOperator
 FactorizedFourierNeuralOperator
+AdaptiveFourierNeuralOperator
+NORM
 ```
 
 
@@ -26,10 +28,12 @@ ComplexDecomposedLayer
 SoftGating
 ```
 
-## Transform
+## Transforms
 
 ```@docs
 NeuralOperators.FourierTransform
+NeuralOperators.LaplaceBeltramiTransform
+NeuralOperators.laplace_beltrami_basis
 ```
 
 ## Developer Extension API

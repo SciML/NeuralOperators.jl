@@ -61,3 +61,9 @@ function apply_complex(rfn, ifn, x::Number)
     rl, img = real(x), imag(x)
     return Complex(rfn(rl) - ifn(img), rfn(img) + ifn(rl))
 end
+
+# Apply `matrix` along the first dimension of `(spatial, channels, batches)` data.
+function apply_matrix(matrix::AbstractMatrix, x::AbstractArray{<:Any, 3})
+    y = matrix * reshape(x, size(x, 1), :)
+    return reshape(y, size(matrix, 1), size(x, 2), size(x, 3))
+end
