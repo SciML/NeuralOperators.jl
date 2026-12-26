@@ -54,14 +54,6 @@ function decomposed_activation(f::F, x::Number) where {F}
     return f(x)
 end
 
-apply_complex((rfn, ifn), x::Number) = apply_complex(rfn, ifn, x)
-function apply_complex(rfn, ifn, x::Number)
-    @assert recursive_eltype(x) <: Complex "Expected a complex number, got \
-                                            $(recursive_eltype(x))"
-    rl, img = real(x), imag(x)
-    return Complex(rfn(rl) - ifn(img), rfn(img) + ifn(rl))
-end
-
 # Apply `matrix` along the first dimension of `(spatial, channels, batches)` data.
 function apply_matrix(matrix::AbstractMatrix, x::AbstractArray{<:Any, 3})
     y = matrix * reshape(x, size(x, 1), :)
