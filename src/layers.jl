@@ -333,11 +333,11 @@ end
 function (layer::GridEmbedding)(x::AbstractArray{T, N}, ps, st) where {T, N}
     @assert length(layer.grid_boundaries) == N - 2
 
-    grid = meshgrid(
-        map(enumerate(layer.grid_boundaries)) do (i, (min, max))
-            return range(T(min), T(max); length = size(x, i))
-        end...,
-    )
+    coordinates = ntuple(Val(N - 2)) do i
+        min, max = layer.grid_boundaries[i]
+        return range(T(min), T(max); length = size(x, i))
+    end
+    grid = meshgrid(coordinates...)
 
     grid = repeat(
         contiguous(reshape(grid, size(grid)..., 1)),
