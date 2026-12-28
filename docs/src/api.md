@@ -9,6 +9,7 @@ and the transforms used by spectral layers.
 NOMAD
 DeepONet
 FourierNeuralOperator
+ConvolutionalNeuralOperator
 AdaptiveFourierNeuralOperator
 NORM
 ```
