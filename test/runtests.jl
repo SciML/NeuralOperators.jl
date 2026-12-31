@@ -14,6 +14,9 @@ withenv(
         @time @safetestset "Fourier Neural Operator" begin
             include(joinpath(@__DIR__, "models", "fno_tests.jl"))
         end
+        @time @safetestset "Factorized Fourier Neural Operator" begin
+            include(joinpath(@__DIR__, "models", "ffno_tests.jl"))
+        end
         @time @safetestset "DeepONet" begin
             include(joinpath(@__DIR__, "models", "deeponet_tests.jl"))
         end
