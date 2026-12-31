@@ -13,6 +13,7 @@ FourierNeuralOperator
 FactorizedFourierNeuralOperator
 AdaptiveFourierNeuralOperator
 NORM
+GNOT
 ```
 
 

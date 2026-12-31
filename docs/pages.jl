@@ -7,6 +7,7 @@ pages = [
         "DeepONet" => "models/deeponet.md",
         "NOMAD" => "models/nomad.md",
         "NORM" => "models/norm.md",
+        "GNOT" => "models/gnot.md",
     ],
     "Tutorials" => [
         "Solving Burgers Equation" => [
