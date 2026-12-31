@@ -633,10 +633,10 @@ version = "1.7.0"
 
 [[deps.Dictionaries]]
 deps = ["Indexing", "Random", "Serialization"]
-git-tree-sha1 = "3a1c8a1ca171d0b895a1f1f72d4728d87ebe4780"
+git-tree-sha1 = "1291f1f786ac28a12d9c537961edd4050ccf6214"
 registries = "General"
 uuid = "85a47980-9c8c-11e8-2b9f-f7ca1fa99fb4"
-version = "0.4.9"
+version = "0.4.10"
 
 [[deps.DiffResults]]
 deps = ["StaticArraysCore"]
@@ -2146,7 +2146,7 @@ version = "1.3.0"
 deps = ["AbstractFFTs", "ConcreteStructs", "FFTW", "LinearAlgebra", "Lux", "LuxCore", "LuxLib", "NNlib", "PrecompileTools", "Random", "SciMLPublic", "WeightInitializers"]
 path = "."
 uuid = "ea5c82af-86e5-48da-8ee1-382d6ad7af4b"
-version = "0.7.6"
+version = "0.7.7"
 
 [[deps.ObjectFile]]
 deps = ["Reexport", "StructIO"]
