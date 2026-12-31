@@ -1,5 +1,4 @@
 [deps]
-ComponentArrays = "b0b7db55-cfe3-40fc-9ded-d10e2dbeff66"
 CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 CUDA_Runtime_jll = "76a88914-d11a-5bdc-97e0-2f5a05c973a2"
 Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
@@ -22,7 +21,6 @@ StableRNGs = "860ef19b-820b-49d6-a774-d7a799459cd3"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [compat]
-ComponentArrays = "0.15.39"
 CUDA = "6.2"
 CUDA_Runtime_jll = "0.23"
 Enzyme = "0.13.48"
