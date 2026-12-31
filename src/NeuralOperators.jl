@@ -23,6 +23,7 @@ include("laplace_beltrami.jl")
 include("layers.jl")
 
 include("models/fno.jl")
+include("models/ffno.jl")
 include("models/deeponet.jl")
 include("models/nomad.jl")
 include("models/afno.jl")
@@ -35,6 +36,7 @@ export SpectralConv, OperatorConv, SpectralKernel, OperatorKernel
 export GridEmbedding, ComplexDecomposedLayer, SoftGating
 
 export FourierNeuralOperator
+export FactorizedFourierNeuralOperator
 export DeepONet
 export NOMAD
 export AdaptiveFourierNeuralOperator
