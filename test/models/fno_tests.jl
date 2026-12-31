@@ -7,6 +7,17 @@ include("../shared_testsetup.jl")
 
     rng = StableRNG(12345)
 
+    @testset "Positional grid" begin
+        grid = GridEmbedding([(0.0f0, 2.0f0), (-1.0f0, 2.0f0)])
+        ps, st = Lux.setup(rng, grid)
+        x = reshape(Float32.(1:24), 3, 4, 1, 2)
+        y, st_new = @inferred grid(x, ps, st)
+        @test y[:, :, 1, :] == [Float32(i - 1) for i in 1:3, j in 1:4, b in 1:2]
+        @test y[:, :, 2, :] == [Float32(j - 2) for i in 1:3, j in 1:4, b in 1:2]
+        @test y[:, :, 3:3, :] == x
+        @test st_new == st
+    end
+
     @testset "complex finite-difference reference" begin
         parameters = (; complex = ComplexF64[1 + 2im, -3 + 4im], real = [5.0, -6.0])
         gradient = finite_difference_structure(parameters) do ps
