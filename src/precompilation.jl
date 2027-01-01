@@ -9,6 +9,13 @@
         x = rand(rng, Float32, 8, 1, 1)
         first(fno(x, fno_ps, fno_st))
 
+        ffno = FactorizedFourierNeuralOperator(
+            (2, 2), 1, 1, 4; num_layers = 1
+        )
+        ffno_ps, ffno_st = Lux.setup(rng, ffno)
+        ffno_x = rand(rng, Float32, 8, 8, 1, 1)
+        first(ffno(ffno_x, ffno_ps, ffno_st))
+
         afno = AdaptiveFourierNeuralOperator(
             1, 1, 4; num_layers = 1, num_blocks = 2
         )

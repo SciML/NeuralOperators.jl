@@ -3,8 +3,11 @@
 function spectral_conv_axis(x, conv, ps, st, axis)
     D = ndims(x) - 2
 
+    complex_data = recursive_eltype(x, Val(true)) <: Complex
+
     requested_modes = first(conv.tform.modes)
-    available_modes = fld(size(x, axis), 2) + 1
+
+    available_modes = complex_data ? size(x, axis) : fld(size(x, axis), 2) + 1
 
     if requested_modes > available_modes
         throw(
