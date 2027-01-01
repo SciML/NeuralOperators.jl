@@ -11,8 +11,15 @@ spatial axis and sums their outputs.
 
 The model supports one, two or three spatial dimensions.
 
-Each axis can retain at most floor(N/2) + 1 Fourier modes for an input axis of length N.
+The model supports both real-valued and complex-valued inputs.
 
+For an input axis of length `N`, the maximum number of retained
+Fourier modes depends on the input type:
+
+- Real-valued inputs use the real Fourier transform (`rfft`) and
+  support up to `floor(N/2) + 1` modes.
+- Complex-valued inputs use the full Fourier transform (`fft`) and
+  support up to `N` modes.
 Each operator block consists of:
 
 - Independent axis-wise spectral convolutions.
@@ -42,6 +49,19 @@ size(y)
 ```
 
 The input layout is `(spatial dimensions..., channels, batch)`.
+
+### Complex-valued inputs
+
+The same architecture also accepts complex-valued inputs:
+
+```julia
+x_complex = rand(rng, ComplexF32, 8, 8, 2, 4)
+
+y_complex, st = model(x_complex, ps, st)
+
+eltype(y_complex)
+# ComplexF32
+```
 
 ## References
 

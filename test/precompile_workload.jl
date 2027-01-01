@@ -9,6 +9,17 @@ using Lux, NeuralOperators, Random, Test
     ps, st = Lux.setup(rng, fno)
     @test size(first(fno(rand(rng, Float32, 8, 1, 1), ps, st))) == (8, 1, 1)
 
+    ffno = FactorizedFourierNeuralOperator(
+        (2, 2), 1, 1, 4; num_layers = 1
+    )
+    ps, st = Lux.setup(rng, ffno)
+
+    x = rand(rng, Float32, 8, 8, 1, 1)
+    y, _ = ffno(x, ps, st)
+
+    @test size(y) == (8, 8, 1, 1)
+    @test all(isfinite, y)
+
     deeponet = DeepONet(; branch = (4, 3), trunk = (1, 3))
     ps, st = Lux.setup(rng, deeponet)
     @test size(
